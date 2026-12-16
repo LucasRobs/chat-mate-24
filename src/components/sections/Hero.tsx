@@ -33,13 +33,13 @@ const Hero = () => (
     <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
       <MetaBadge />
 
-      <div className="mx-auto mt-7 flex max-w-3xl flex-col items-center text-center">
+      <div className="mx-auto mt-7 flex max-w-4xl flex-col items-center text-center">
         <h1
           data-agent-type
           data-guide="Oi! Eu sou a Lia. Enquanto o pessoal monta a página, eu vou te mostrando a followop. Pode rolar no seu ritmo."
-          className="text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-gray-900 sm:text-5xl md:text-6xl"
+          className="text-[2rem] font-semibold leading-[1.1] tracking-tight text-gray-900 [text-wrap:balance] sm:text-[2.75rem] md:text-[3.25rem]"
         >
-          Responda, acompanhe e venda pelo WhatsApp <span className="text-[#16B763]">num lugar só</span>
+          Nenhum lead fica sem resposta no seu WhatsApp, <span className="text-[#16B763]">nem de madrugada, nem depois que ele some.</span>
         </h1>
 
         <p className="mt-5 text-lg font-medium text-gray-700 sm:text-xl">
@@ -47,7 +47,7 @@ const Hero = () => (
         </p>
 
         <p
-          data-guide="Resumindo: a ideia é que nenhum lead fique esperando resposta ou esquecido no meio do caminho."
+          data-guide="Na prática: a IA atende quem chega e o follow-up vai atrás de quem sumiu. Você só entra pra fechar."
           className="mt-4 max-w-2xl text-base font-light leading-relaxed text-gray-500 sm:text-lg"
         >
           O lead chama e a IA responde na hora, do jeito que você treinou. Se ele não fecha, o follow-up continua a
