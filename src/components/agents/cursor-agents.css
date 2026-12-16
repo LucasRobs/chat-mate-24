@@ -148,6 +148,23 @@
   opacity: 0.45;
 }
 
+/* marca-texto da Lia: amarelo atrás da letra (dentro do próprio elemento) */
+.agent-mark-bg {
+  position: absolute;
+  z-index: -1;
+  border-radius: 3px;
+  background: #fde047;
+  pointer-events: none;
+  transition: background-color 0.25s ease;
+}
+.agent-mark-bg.is-active {
+  background: #facc15;
+}
+/* e a letra marcada fica preta, pro contraste preto no amarelo */
+::highlight(agent-ink) {
+  color: #111827;
+}
+
 /* ---------------- comentários da Lia ---------------- */
 .agent-comment {
   position: absolute;

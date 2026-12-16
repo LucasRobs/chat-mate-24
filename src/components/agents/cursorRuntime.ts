@@ -255,10 +255,16 @@ const IBEAM_SVG = `<svg class="agent-cursor__ibeam" width="11" height="24" viewB
 
 /** retângulos de cada linha visual de um elemento de texto */
 export function textLines(el: Element, max = 99): DOMRect[] {
+  // só os retângulos do texto (o marca-texto da Lia também mora dentro do elemento)
   const range = document.createRange();
-  range.selectNodeContents(el);
-  const rects = Array.from(range.getClientRects()).filter((r) => r.width > 3 && r.height > 3);
-  range.detach?.();
+  const rects: DOMRect[] = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  while ((n = walker.nextNode())) {
+    if (!n.nodeValue || !n.nodeValue.trim()) continue;
+    range.selectNodeContents(n);
+    for (const r of Array.from(range.getClientRects())) if (r.width > 3 && r.height > 3) rects.push(r);
+  }
   const lines: DOMRect[] = [];
   for (const r of rects) {
     const last = lines[lines.length - 1];
@@ -301,57 +307,159 @@ export async function glideRead(c: Cursor, el: Element, s: Signal) {
   }
 }
 
-/** marca as primeiras linhas como marca-texto; devolve uma função que apaga */
+// Marca-texto da Lia. O amarelo é desenhado DENTRO do elemento, atrás das letras
+// (z-index -1 num contexto isolado), então a letra fica sempre por cima. A cor da letra
+// marcada vira preta pela CSS Custom Highlight API, quando o navegador tem.
+type HighlightSet = { add(r: Range): unknown; delete(r: Range): boolean };
+const inkSet = (): HighlightSet | null => {
+  const reg = (CSS as unknown as { highlights?: Map<string, HighlightSet> }).highlights;
+  const H = (window as unknown as { Highlight?: new () => HighlightSet }).Highlight;
+  if (!reg || !H) return null;
+  if (!reg.has("agent-ink")) reg.set("agent-ink", new H());
+  return reg.get("agent-ink")!;
+};
+
+export interface TextMark {
+  setActive(v: boolean): void;
+  /** redesenha o amarelo (o layout pode ter mudado) */
+  reposition(): void;
+  remove(): void;
+}
+
+/** junta os retângulos de um range em um por linha */
+const lineRects = (range: Range) => {
+  const out: DOMRect[] = [];
+  for (const r of Array.from(range.getClientRects())) {
+    if (r.width < 1 || r.height < 1) continue;
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.top + last.height / 2 - (r.top + r.height / 2)) < Math.max(6, r.height * 0.4)) {
+      const left = Math.min(last.left, r.left);
+      const right = Math.max(last.right, r.right);
+      out[out.length - 1] = new DOMRect(left, Math.min(last.top, r.top), right - left, Math.max(last.bottom, r.bottom) - Math.min(last.top, r.top));
+    } else out.push(r);
+  }
+  return out;
+};
+
+/** marca as primeiras linhas como marca-texto, crescendo letra por letra */
 export async function highlightLines(
   c: Cursor,
   el: Element,
-  overlay: Overlay,
+  _overlay: Overlay,
   s: Signal,
-  color: string,
+  _color: string,
   maxLines = 2,
-): Promise<{ clear: () => void; marks: HTMLElement[] }> {
+): Promise<{ clear: () => void; marks: HTMLElement[]; mark?: TextMark }> {
+  const host = el as HTMLElement;
   const lines = textLines(el, maxLines);
-  const marks: HTMLElement[] = [];
-  const clear = () => {
-    marks.forEach((m) => {
-      m.classList.add("is-out");
-      window.setTimeout(() => m.remove(), 450);
+  const noop = { clear: () => {}, marks: [] as HTMLElement[] };
+  if (!lines.length) return noop;
+
+  const chars: { node: Text; offset: number }[] = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  while ((n = walker.nextNode())) {
+    const t = n as Text;
+    const len = t.nodeValue?.length ?? 0;
+    for (let i = 0; i < len; i++) chars.push({ node: t, offset: i });
+  }
+  const limit = lines[lines.length - 1].bottom - 2;
+  const probe = document.createRange();
+  let count = 0;
+  for (const ch of chars) {
+    probe.setStart(ch.node, ch.offset);
+    probe.setEnd(ch.node, ch.offset + 1);
+    const r = probe.getBoundingClientRect();
+    if (r.height && r.top > limit) break;
+    count++;
+  }
+  // termina no fim de palavra, sem espaço marcado no final
+  while (count > 1 && /\s/.test(chars[count - 1].node.nodeValue?.[chars[count - 1].offset] ?? "")) count--;
+  if (!count) return noop;
+
+  // o elemento vira um contexto isolado pra o amarelo (z-index -1) ficar atrás só das letras dele
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  host.style.isolation = "isolate";
+
+  const ink = inkSet();
+  const range = document.createRange();
+  range.setStart(chars[0].node, chars[0].offset);
+  range.setEnd(chars[0].node, chars[0].offset);
+  ink?.add(range);
+
+  const bars: HTMLElement[] = [];
+  let active = false;
+  const draw = () => {
+    const rects = lineRects(range);
+    const base = host.getBoundingClientRect();
+    const bl = host.clientLeft;
+    const bt = host.clientTop;
+    while (bars.length < rects.length) {
+      const b = document.createElement("span");
+      b.className = "agent-mark-bg";
+      b.setAttribute("aria-hidden", "true");
+      host.appendChild(b);
+      bars.push(b);
+    }
+    bars.forEach((b, i) => {
+      const r = rects[i];
+      if (!r) {
+        b.style.display = "none";
+        return;
+      }
+      b.style.display = "";
+      // um pouco mais baixo que a linha, pra uma linha não cobrir a de cima
+      const h = r.height * 0.78;
+      b.style.left = `${r.left - base.left - bl - 2}px`;
+      b.style.top = `${r.top - base.top - bt + r.height * 0.14}px`;
+      b.style.width = `${r.width + 4}px`;
+      b.style.height = `${h}px`;
+      b.classList.toggle("is-active", active);
     });
   };
-  if (!lines.length) return { clear, marks };
+  const mark: TextMark = {
+    setActive: (v) => {
+      active = v;
+      bars.forEach((b) => b.classList.toggle("is-active", v));
+    },
+    reposition: draw,
+    remove: () => {
+      ink?.delete(range);
+      bars.forEach((b) => b.remove());
+    },
+  };
+  const clear = () => mark.remove();
+
+  const endAt = (k: number) => {
+    const ch = chars[Math.max(0, k - 1)];
+    range.setEnd(ch.node, ch.offset + 1);
+    probe.setStart(ch.node, ch.offset);
+    probe.setEnd(ch.node, ch.offset + 1);
+    draw();
+    return probe.getBoundingClientRect();
+  };
   c.setMode("ibeam");
   try {
-    for (const line of lines) {
-      const base = el.getBoundingClientRect();
-      const x0 = line.left - base.left;
-      const dy = line.top - base.top + line.height / 2;
-      await c.moveTo({ el, dx: x0, dy }, 600, s);
-      const mark = overlay.add(document.createElement("div"));
-      mark.className = "agent-mark";
-      mark.style.background = color;
-      mark.style.left = `${line.left + window.scrollX}px`;
-      mark.style.top = `${line.top + window.scrollY + line.height * 0.08}px`;
-      mark.style.height = `${line.height * 0.88}px`;
-      mark.style.width = "0px";
-      marks.push(mark);
-      const width = line.width;
-      await animate(Math.max(320, Math.min(1100, width * 1.3)), s, (t) => {
-        const k = easeOut(t);
-        mark.style.width = `${width * k}px`;
-        const r = el.getBoundingClientRect();
-        c.x = r.left + x0 + width * k;
-        c.y = r.top + dy;
+    const base = el.getBoundingClientRect();
+    await c.moveTo({ el, dx: lines[0].left - base.left, dy: lines[0].top - base.top + lines[0].height / 2 }, 600, s);
+    await animate(Math.max(500, Math.min(1800, count * 16)), s, (t) => {
+      const r = endAt(Math.max(1, Math.round(count * easeOut(t))));
+      if (r.height) {
+        c.x = r.right;
+        c.y = r.top + r.height / 2;
         c.render();
-      });
-      c.anchor = { el, dx: x0 + width, dy };
-    }
+      }
+    });
+    const r = endAt(count);
+    const b = el.getBoundingClientRect();
+    c.anchor = { el, dx: r.right - b.left, dy: r.top - b.top + r.height / 2 };
   } catch (e) {
     clear();
     throw e;
   } finally {
     c.setMode("arrow");
   }
-  return { clear, marks };
+  return { clear, marks: [], mark };
 }
 
 // ---------------------------------------------------------------------------
@@ -636,6 +744,7 @@ export class CommentThread {
   body: HTMLParagraphElement;
   text: Text;
   private marks: HTMLElement[] = [];
+  private textMark: TextMark | null = null;
   /** escrevendo ou segurando pra leitura: não recolhe */
   busy = true;
   private hovering = false;
@@ -699,15 +808,18 @@ export class CommentThread {
     this.setOpen(true);
   }
 
-  adoptMarks(marks: HTMLElement[]) {
+  adoptMarks(marks: HTMLElement[], mark?: TextMark) {
     this.marks = marks;
+    this.textMark = mark ?? null;
     marks.forEach((m) => m.classList.add("is-kept"));
+    this.textMark?.setActive(this.isOpen);
   }
 
   setOpen(v: boolean) {
     this.isOpen = v;
     this.root.classList.toggle("is-open", v);
     this.marks.forEach((m) => m.classList.toggle("is-active", v));
+    this.textMark?.setActive(v);
   }
 
   /** terminou de escrever e de segurar: recolhe se ninguém estiver lendo */
@@ -731,6 +843,7 @@ export class CommentThread {
     }
     this.root.style.display = "";
     this.marks.forEach((m) => (m.style.display = ""));
+    this.textMark?.reposition();
     const lines = this.mode === "text" ? textLines(this.target, 2) : [];
     lines.forEach((line, i) => {
       const m = this.marks[i];
@@ -785,6 +898,7 @@ export class CommentThread {
   destroy() {
     this.root.remove();
     this.marks.forEach((m) => m.remove());
+    this.textMark?.remove();
   }
 }
 

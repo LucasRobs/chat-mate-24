@@ -383,7 +383,7 @@ export default function CursorAgents() {
     const threads: CommentThread[] = [];
     const speak = async (el: HTMLElement, s: Signal, text = el.dataset.guide ?? "") => {
       const mode = el.dataset.guideMode === "point" ? "point" : "text";
-      let pending: { clear: () => void; marks: HTMLElement[] } | null = null;
+      let pending: Awaited<ReturnType<typeof highlightLines>> | null = null;
       let thread: CommentThread | null = null;
       try {
         if (mode === "point") {
@@ -394,7 +394,7 @@ export default function CursorAgents() {
         }
         thread = new CommentThread(overlay, el, GUIDE, mode);
         if (pending) {
-          thread.adoptMarks(pending.marks);
+          thread.adoptMarks(pending.marks, pending.mark);
           pending = null;
         }
         thread.place();
