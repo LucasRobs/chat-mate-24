@@ -71,7 +71,7 @@ const PricingCard = ({
               : "bg-gray-900 hover:bg-gray-800"
           )}
         >
-          Teste grátis de 1 dia
+          Teste grátis
         </Button>
       </div>
     </div>

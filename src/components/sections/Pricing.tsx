@@ -174,10 +174,10 @@ const Pricing = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             data-agent-cta
-                            {...(plan.isPopular ? { "data-agent-say": "1 dia de teste no Growth" } : {})}
+                            {...(plan.isPopular ? { "data-agent-say": "Dá pra testar o Growth grátis" } : {})}
                             data-track={`planos_${plan.id}_teste_gratis`}
                           >
-                            Testar 1 dia grátis
+                            Testar grátis
                             <ArrowRight size={14} />
                           </a>
                         </Button>
@@ -261,11 +261,11 @@ const Pricing = () => {
                           rel="noopener noreferrer"
                           data-agent-paint
                           {...(plan.isPopular
-                            ? { "data-agent-cta": true, "data-agent-say": "1 dia de teste no Growth" }
+                            ? { "data-agent-cta": true, "data-agent-say": "Dá pra testar o Growth grátis" }
                             : {})}
                           data-track={`planos_${plan.id}_teste_gratis`}
                         >
-                          Testar 1 dia grátis
+                          Testar grátis
                           <ArrowRight size={isMobile ? 14 : 16} />
                         </a>
                       </Button>

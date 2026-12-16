@@ -31,7 +31,7 @@ const ClosingCtaSection = () => (
             data-agent-say="Tá tudo pronto. É só clicar"
             data-track="final_teste_gratis"
           >
-            Testar 1 dia grátis
+            Testar grátis
             <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D2D4A] p-1 text-white">
               <ArrowRight size={12} />
             </span>

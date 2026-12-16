@@ -71,7 +71,7 @@ const Hero = () => (
               data-agent-say="Quando quiser, é só começar por aqui"
               data-track="hero_teste_gratis"
             >
-              Testar 1 dia grátis
+              Testar grátis
               <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D2D4A] p-1 text-white">
                 <ArrowRight size={12} />
               </span>
