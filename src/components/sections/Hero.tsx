@@ -23,7 +23,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Meta Tech Partner Badge Component
 const MetaTechPartnerBadge = () => (
-  <div className="flex items-center gap-2 bg-transparent border-none px-0 py-0 text-xs font-medium text-gray-700 max-w-fit mx-auto animate-fade-in-down">
+  <div data-agent-metric data-agent-say="Parceira oficial da Meta, conexão sem susto" className="flex items-center gap-2 bg-transparent border-none px-0 py-0 text-xs font-medium text-gray-700 max-w-fit mx-auto animate-fade-in-down">
     <div className="w-5 h-5 flex items-center justify-center">
       <img
         src="/lovable-uploads/c5206104-ee78-44ed-b432-e4d2a4bb0863.png"
@@ -48,7 +48,7 @@ const SystemFeatures = () => (
     className="grid grid-cols-2 gap-3 max-w-2xl mt-4 mx-auto animate-fade-in px-1 sm:grid-cols-4"
     style={{ animationDelay: "400ms" }}
   >
-    <div className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
+    <div data-agent-build className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
       <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#F0FBF4] rounded-full flex items-center justify-center mx-auto mb-2">
         <Bell className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
       </div>
@@ -57,7 +57,7 @@ const SystemFeatures = () => (
       </p>
     </div>
 
-    <div className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
+    <div data-agent-build className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
       <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#F0FBF4] rounded-full flex items-center justify-center mx-auto mb-2">
         <BarChart2 className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
       </div>
@@ -66,7 +66,7 @@ const SystemFeatures = () => (
       </p>
     </div>
 
-    <div className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
+    <div data-agent-build className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
       <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#F0FBF4] rounded-full flex items-center justify-center mx-auto mb-2">
         <Workflow className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
       </div>
@@ -75,7 +75,7 @@ const SystemFeatures = () => (
       </p>
     </div>
 
-    <div className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
+    <div data-agent-build className="bg-white/80 backdrop-blur-sm rounded-xl p-3 shadow-sm border border-gray-100 text-center transform transition-transform hover:-translate-y-1">
       <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#F0FBF4] rounded-full flex items-center justify-center mx-auto mb-2">
         <Clock3 className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
       </div>
@@ -762,7 +762,7 @@ const Hero = () => {
   }, [displayedText, isDeleting, typingSpeed, currentWordIndex, words]);
 
   return (
-    <section className="relative bg-white overflow-hidden flex flex-col justify-center pt-24 pb-14 sm:pb-20 mobile-container">
+    <section data-stage="hero" className="relative bg-white overflow-hidden flex flex-col justify-center pt-24 pb-14 sm:pb-20 mobile-container">
       {/* Background patterns */}
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]"></div>
 
@@ -778,6 +778,8 @@ const Hero = () => {
         <div className="mx-auto flex flex-col items-center text-center gap-10">
           <div className="max-w-3xl flex flex-col items-center">
             <h1
+              data-agent-type
+              data-stage-trigger
               className="blur-reveal text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-gray-900 leading-[1.08] whitespace-nowrap"
               style={{ transitionDelay: "100ms" }}
             >
@@ -806,6 +808,7 @@ const Hero = () => {
             </div>
 
             <p
+              data-agent-read
               className="blur-reveal mt-2 text-sm sm:text-lg text-gray-500 leading-relaxed font-light"
               style={{ transitionDelay: "500ms" }}
             >
@@ -825,6 +828,9 @@ const Hero = () => {
                 className="inline-flex items-center justify-center gap-2 text-sm sm:text-base px-6 sm:px-10 py-3 sm:py-4 h-auto animated-button font-medium w-full sm:w-auto"
               >
                 <a
+                  data-agent-cta
+                  data-agent-click="false"
+                  data-agent-say="Quando quiser, é por aqui"
                   href="https://www.followop.com.br/register"
                   target="_blank"
                   rel="noopener noreferrer"

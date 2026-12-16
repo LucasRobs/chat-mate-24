@@ -40,7 +40,7 @@ const Comparison = () => {
   ];
 
   return (
-    <section ref={sectionRef} id="comparison" className="bg-gradient-to-b from-white to-gray-50 relative overflow-hidden">
+    <section ref={sectionRef} id="comparison" data-stage="comparison" className="bg-gradient-to-b from-white to-gray-50 relative overflow-hidden">
       {/* Background patterns */}
       <div className="absolute inset-0 followop-pattern opacity-5"></div>
       <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-primary/5 rounded-full blur-3xl"></div>
@@ -50,7 +50,7 @@ const Comparison = () => {
           <span className="bg-primary/10 text-primary px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium">
             Comparativo
           </span>
-          <h2 className="mt-3 sm:mt-4 text-xl sm:text-2xl md:text-4xl font-light text-black">
+          <h2 data-agent-type data-stage-trigger className="mt-3 sm:mt-4 text-xl sm:text-2xl md:text-4xl font-light text-black">
             Atendente vs. followop
           </h2>
           <p className="mt-2 sm:mt-4 text-sm sm:text-lg text-gray-500 max-w-2xl mx-auto font-light">
@@ -67,6 +67,7 @@ const Comparison = () => {
             {data.map((item, idx) => (
               <div
                 key={idx}
+                data-agent-build
                 className="bg-white rounded-xl border border-gray-100 shadow-sm p-3 hover-card"
                 style={{ animationDelay: `${idx * 100}ms` }}
               >
@@ -75,7 +76,7 @@ const Comparison = () => {
                   <p><span className="font-normal">Atendente:</span> {item.atendente}</p>
                   <p className="mt-1">
                     <span className="font-normal text-primary">followop:</span>{" "}
-                    <span className="text-primary">{item.followop}</span>
+                    <span className="text-primary" {...(item.label === "Custo por Hora" ? { "data-agent-metric": true, "data-agent-say": "R$ 0,44 a hora. Faz a conta" } : {})}>{item.followop}</span>
                   </p>
                 </div>
               </div>
@@ -84,7 +85,7 @@ const Comparison = () => {
 
           {/* Desktop (tabela) */}
           <div className="hidden sm:block max-w-4xl mx-auto">
-            <div className="relative overflow-hidden rounded-xl shadow-lg border border-gray-100 transform transition-all hover:shadow-xl">
+            <div data-agent-build className="relative overflow-hidden rounded-xl shadow-lg border border-gray-100 transform transition-all hover:shadow-xl">
               <table className="w-full bg-white comparison-table text-sm sm:text-base">
                 <thead>
                   <tr className="bg-gray-50">
@@ -98,7 +99,7 @@ const Comparison = () => {
                     <tr key={idx} className={cn("transition-all", isVisible ? "animate-fade-in-down" : "")} style={{ animationDelay: `${idx * 100 + 400}ms` }}>
                       <td className="p-4 border-t border-gray-100 font-light text-black">{item.label}</td>
                       <td className="p-4 border-t border-gray-100 text-center font-light text-gray-700">{item.atendente}</td>
-                      <td className="p-4 border-t border-gray-100 text-center bg-primary/5 font-normal text-primary">{item.followop}</td>
+                      <td className="p-4 border-t border-gray-100 text-center bg-primary/5 font-normal text-primary"><span {...(item.label === "Custo por Hora" ? { "data-agent-metric": true, "data-agent-say": "R$ 0,44 a hora. Faz a conta" } : {})}>{item.followop}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -112,7 +113,7 @@ const Comparison = () => {
             <div className="mr-2 sm:mr-4 flex-shrink-0 bg-primary/10 rounded-full p-1.5 sm:p-2">
               <Check className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
-            <p className="text-gray-600 text-xs sm:text-base font-light">
+            <p data-agent-read className="text-gray-600 text-xs sm:text-base font-light">
               <span className="font-normal text-black">Economia real:</span> Com followop, você economiza mais de 90% nos custos de atendimento ao cliente.
             </p>
           </div>

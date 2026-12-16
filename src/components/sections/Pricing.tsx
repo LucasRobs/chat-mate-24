@@ -78,7 +78,7 @@ const Pricing = () => {
   ];
 
   return (
-    <section id="pricing" className="bg-white relative py-20 overflow-hidden">
+    <section id="pricing" data-stage="pricing" className="bg-white relative py-20 overflow-hidden">
       {/* Tech decorative background */}
       <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-green-50/50 rounded-full blur-[100px] -z-10 animate-smoke"></div>
       <div className="absolute bottom-1/4 right-0 w-[400px] h-[400px] bg-blue-50/40 rounded-full blur-[80px] -z-10 animate-smoke delay-700"></div>
@@ -88,7 +88,7 @@ const Pricing = () => {
           <span className="bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-medium tracking-wide animate-pulse">
             Investimento
           </span>
-          <h2 className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
+          <h2 data-agent-type data-stage-trigger className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
             Escolha o plano ideal <br className="hidden sm:block" />
             <span className="text-[#16B763]">para o seu negócio</span>
           </h2>
@@ -217,7 +217,7 @@ const Pricing = () => {
                     <h3 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900">{plan.title}</h3>
                     <p className="text-gray-600 mt-1 text-xs sm:text-sm">{plan.for}</p>
                     {plan.price && (
-                      <p className="text-xl sm:text-2xl md:text-3xl font-bold text-primary mt-2 sm:mt-3">
+                      <p {...(plan.isPopular ? { "data-agent-metric": true, "data-agent-say": "O que mais sai aqui" } : {})} className="text-xl sm:text-2xl md:text-3xl font-bold text-primary mt-2 sm:mt-3">
                         {plan.price} <span className="text-sm sm:text-base font-medium">/mês</span>
                       </p>
                     )}
@@ -242,6 +242,7 @@ const Pricing = () => {
                         className="w-full animated-button text-sm font-medium py-3 rounded-xl shadow-sm transition-all duration-300"
                       >
                         <a
+                          {...(plan.isPopular ? { "data-agent-cta": true, "data-agent-say": "15 dias pra testar sem compromisso" } : {})}
                           href="https://www.followop.com.br/pricing"
                           target="_blank"
                           rel="noopener noreferrer"

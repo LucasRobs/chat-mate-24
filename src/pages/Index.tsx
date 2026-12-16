@@ -12,6 +12,8 @@ import AffiliateCTA from "@/components/sections/AffiliateCTA";
 import Testimonials from "@/components/sections/Testimonials";
 import IntegrationPartners from "@/components/sections/IntegrationPartners";
 import ClosingCtaSection from "@/components/sections/ClosingCtaSection";
+import Comparison from "@/components/sections/Comparison";
+import CursorAgents from "@/components/agents/CursorAgents";
 // import LeadForm from "@/components/sections/LeadForm";
 import WistiaScriptLoader from "@/components/utils/WistiaScriptLoader";
 import { Toaster } from "@/components/ui/toaster";
@@ -126,20 +128,31 @@ const Index = () => {
         <WistiaScriptLoader />
 
         <main>
+          {/* 1. promessa + demo dos agentes (a Nina escreve o título, o Téo encaixa os blocos) */}
           <Hero />
-          <Features />
+          {/* 2. prova social rápida */}
           <Partners />
-          <AffiliateCTA />
+          {/* 3. o problema: manual x followop (o Max circula o custo por hora) */}
+          <Comparison />
+          {/* 4. como funciona: os agentes */}
+          <Features />
+          {/* 5. resultado (o Max circula o 500%) */}
           <Benefits />
+          {/* 6. encaixa no que o cliente já usa */}
           <IntegrationPartners />
+          {/* 7. oferta (o Caio aponta o plano Growth) */}
           <Pricing />
+          {/* 8. depoimentos */}
           <Testimonials />
+          {/* 9. indicação */}
+          <AffiliateCTA />
+          {/* 10. fechamento (o Caio clica e a equipe se junta no botão) */}
           <ClosingCtaSection />
-          {/* <LeadForm /> */}
         </main>
 
         <Footer />
         <Toaster />
+        <CursorAgents />
       </div>
     </TooltipProvider>
   );

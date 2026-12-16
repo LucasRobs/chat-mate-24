@@ -12,7 +12,7 @@ const MetaPartnerSection = () => {
   };
 
   return (
-    <section className="w-full relative py-12">
+    <section data-stage="closing" className="w-full relative py-12">
       <div className="w-full bg-white/70 backdrop-blur-md rounded-[2.5rem] border border-gray-100 p-8 sm:p-12 shadow-sm transition-shadow duration-500 max-w-6xl mx-auto animated-section relative z-10 overflow-hidden">
         {/* Subtle tech background shapes */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-green-50 rounded-full blur-[80px] -z-10 animate-smoke"></div>
@@ -85,7 +85,7 @@ const MetaPartnerSection = () => {
 
       {/* Final CTA Block (Isolated outside the Meta box) */}
       <div className="mt-20 sm:mt-32 text-center pb-8 blur-reveal relative z-10" style={{ transitionDelay: "200ms" }}>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1] mb-6">
+        <h2 data-agent-type data-stage-trigger className="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1] mb-6">
           Pronto para transformar <br className="hidden sm:block" />
           <span className="text-[#16B763]">conversas em receita?</span>
         </h2>
@@ -100,6 +100,9 @@ const MetaPartnerSection = () => {
             className="inline-flex items-center justify-center gap-2 px-8 py-4 h-auto text-sm sm:text-base font-medium rounded-full animated-button w-full sm:w-auto shadow-sm shadow-gray-200"
           >
             <a
+              data-agent-cta
+              data-agent-gather
+              data-agent-say="Bora? A equipe já tá pronta"
               href="https://www.followop.com.br/register"
               target="_blank"
               rel="noopener noreferrer"

@@ -37,13 +37,13 @@ const Features = () => {
   ];
 
   return (
-    <section id="features" className="py-24 bg-white relative overflow-hidden animated-section">
+    <section id="features" data-stage="features" className="py-24 bg-white relative overflow-hidden animated-section">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-16 blur-reveal" style={{ transitionDelay: "100ms" }}>
           <span className="bg-[#16B763]/10 text-[#16B763] px-3 py-1 rounded-full text-xs font-medium tracking-wide border border-[#16B763]/20">
             Inteligência de Elite
           </span>
-          <h2 className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
+          <h2 data-agent-type data-stage-trigger className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
             Sua nova equipe de vendas <br className="hidden sm:block" />
             <span className="text-[#16B763]">dirigida por inteligência artificial.</span>
           </h2>
@@ -56,6 +56,7 @@ const Features = () => {
           {features.map((feature, index) => (
             <div
               key={index}
+              data-agent-build
               className={`blur-reveal rounded-[1.5rem] p-5 sm:p-6 md:p-8 border border-gray-100 bg-white hover:bg-gray-50/50 shadow-sm transition-all duration-500 transform hover:-translate-y-1 group relative overflow-hidden flex flex-col justify-center ${feature.className}`}
               style={{ transitionDelay: `${200 + index * 100}ms` }}
             >
@@ -69,7 +70,7 @@ const Features = () => {
                 <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 tracking-tight">
                   {feature.title}
                 </h3>
-                <p className="text-gray-500 font-light leading-relaxed text-sm sm:text-base">
+                <p {...(index === 0 ? { "data-agent-read": true } : {})} className="text-gray-500 font-light leading-relaxed text-sm sm:text-base">
                   {feature.description}
                 </p>
               </div>

@@ -70,7 +70,7 @@ const BenefitItem = ({ icon: Icon, title, description, number, suffix, index, is
         <Icon className="w-8 h-8 text-primary" />
       </div>
       <h3 className="relative z-10 text-lg font-semibold text-gray-900 mb-2">{title}</h3>
-      <div className="relative z-10 text-4xl font-bold mb-3 text-primary">
+      <div {...(index === 2 ? { "data-agent-metric": true, "data-agent-say": "Isso aqui é escala de verdade" } : {})} className="relative z-10 text-4xl font-bold mb-3 text-primary">
         <CountUpNumber end={number} suffix={suffix} />
       </div>
       <p className="relative z-10 text-sm text-gray-500 max-w-xs font-light leading-relaxed">{description}</p>
@@ -128,7 +128,7 @@ const Benefits = () => {
   ];
 
   return (
-    <section ref={sectionRef} id="benefits" className="bg-white relative overflow-hidden">
+    <section ref={sectionRef} id="benefits" data-stage="benefits" className="bg-white relative overflow-hidden">
       {/* Background patterns */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
 
@@ -140,8 +140,8 @@ const Benefits = () => {
           <span className="relative bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-medium tracking-wide animate-pulse">
             O Impacto Real
           </span>
-          <h2 className="relative mt-6 text-3xl sm:text-4xl font-semibold text-gray-900 tracking-tight">Fature com Previsibilidade</h2>
-          <p className="relative mt-4 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed">
+          <h2 data-agent-type data-stage-trigger className="relative mt-6 text-3xl sm:text-4xl font-semibold text-gray-900 tracking-tight">Fature com Previsibilidade</h2>
+          <p data-agent-read className="relative mt-4 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed">
             Delegue o trabalho pesado para a IA e transforme sua base de contatos em uma verdadeira máquina de lucro recorrente.
           </p>
         </div>
