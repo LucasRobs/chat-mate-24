@@ -1,0 +1,17 @@
+/*
+ * A landing aplica Outfit, peso 300 e cinza em todo h1-h6 e p. Dentro da demonstração
+ * a plataforma usa a fonte do sistema e as cores dela, então devolvemos o padrão.
+ * "html :where(.demo-app) h1" pesa como duas tags: ganha da regra da landing (uma tag)
+ * mesmo vindo antes no CSS final, e perde pras classes do Tailwind das próprias telas.
+ */
+html :where(.demo-app) h1,
+html :where(.demo-app) h2,
+html :where(.demo-app) h3,
+html :where(.demo-app) h4,
+html :where(.demo-app) p {
+  font-family: inherit;
+  font-weight: inherit;
+  color: inherit;
+  letter-spacing: normal;
+  line-height: inherit;
+}

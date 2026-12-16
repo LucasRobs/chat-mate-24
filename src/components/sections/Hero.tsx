@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Bot, CreditCard, Repeat, ShieldCheck } from "lucide-react";
-import HeroDemo from "./HeroDemo";
 
 export const REGISTER_URL = "https://www.followop.com.br/register";
 
@@ -28,7 +27,7 @@ const chips = [
 ];
 
 const Hero = () => (
-  <section id="inicio" className="relative overflow-hidden bg-white pb-16 pt-28 sm:pb-24 sm:pt-32">
+  <section id="inicio" className="relative overflow-hidden bg-white !pb-10 pt-28 sm:!pb-14 sm:pt-32">
     <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]" />
 
     <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -106,17 +105,6 @@ const Hero = () => (
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="mx-auto mt-12 w-full max-w-5xl sm:mt-16">
-        <div
-          data-agent-build
-          data-guide-mode="point"
-          data-guide="Essa é a plataforma por dentro. Pode clicar nas abas, fica à vontade."
-        >
-          <HeroDemo />
-        </div>
-        <p className="mt-3 text-center text-xs text-gray-400">Telas da plataforma com dados de exemplo.</p>
       </div>
     </div>
   </section>

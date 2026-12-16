@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
 import Integrations from "@/components/sections/Integrations";
+import PlatformTour from "@/components/sections/PlatformTour";
 import HowItWorks from "@/components/sections/HowItWorks";
 import Features from "@/components/sections/Features";
 import ResultsPanel from "@/components/sections/ResultsPanel";
@@ -132,8 +133,10 @@ const Index = () => {
         <WistiaScriptLoader />
 
         <main>
-          {/* promessa, CTA e a plataforma por dentro */}
+          {/* promessa e CTA */}
           <Hero />
+          {/* segunda dobra: a plataforma por dentro, apresentada pela Lia */}
+          <PlatformTour />
           {/* com o que conecta */}
           <Integrations />
           {/* mecanismo: os três momentos da venda */}

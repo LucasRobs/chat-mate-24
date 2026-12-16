@@ -402,26 +402,70 @@ export async function typeText(c: Cursor, el: HTMLElement, nodes: { node: Text; 
   }
 }
 
-/** Téo pega o bloco fora do lugar e solta no lugar certo */
-export async function dragBlock(c: Cursor, el: HTMLElement, release: () => void, s: Signal) {
-  const grip = () => {
-    const r = el.getBoundingClientRect();
-    return { dx: Math.min(28, r.width * 0.2), dy: Math.min(22, r.height * 0.2) };
-  };
-  const g = grip();
-  await c.moveTo({ el, dx: g.dx, dy: g.dy }, 600, s);
-  c.setMode("grab");
-  await sleep(110, s);
-  release();
-  await animate(460, s, () => {
-    const r = el.getBoundingClientRect();
-    c.x = r.left + g.dx;
-    c.y = r.top + g.dy;
-    c.render();
+/**
+ * Desenha o bloco como num editor de design: aperta no canto de cima, arrasta até o
+ * canto de baixo com o retângulo crescendo (com as alças e a medida), solta, e o
+ * conteúdo aparece dentro do que foi desenhado.
+ */
+export async function drawBlock(
+  c: Cursor,
+  el: HTMLElement,
+  release: () => void,
+  overlay: Overlay,
+  s: Signal,
+  color: string,
+) {
+  const r0 = el.getBoundingClientRect();
+  await c.moveTo({ el, dx: 0, dy: 0 }, 650, s);
+  const box = overlay.add(document.createElement("div"));
+  box.className = "agent-draw";
+  box.style.setProperty("--draw-color", color);
+  box.style.borderRadius = getComputedStyle(el).borderRadius;
+  ["tl", "tr", "bl", "br"].forEach((k) => {
+    const h = document.createElement("span");
+    h.className = `agent-draw__handle agent-draw__handle--${k}`;
+    box.appendChild(h);
   });
-  c.anchor = { el, dx: g.dx, dy: g.dy };
-  c.setMode("arrow");
-  await sleep(120, s);
+  const size = document.createElement("span");
+  size.className = "agent-draw__size";
+  box.appendChild(size);
+  const place = (w: number, h: number) => {
+    const r = el.getBoundingClientRect();
+    box.style.left = `${r.left + window.scrollX}px`;
+    box.style.top = `${r.top + window.scrollY}px`;
+    box.style.width = `${w}px`;
+    box.style.height = `${h}px`;
+    size.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+    return r;
+  };
+  place(0, 0);
+  let done = false;
+  try {
+    c.setMode("press");
+    await sleep(120, s);
+    const dur = Math.max(650, Math.min(1400, 480 + (r0.width + r0.height) * 0.4));
+    await animate(dur, s, (t) => {
+      const k = easeInOut(t);
+      const r = el.getBoundingClientRect();
+      const w = r.width * k;
+      const h = r.height * k;
+      place(w, h);
+      c.x = r.left + w;
+      c.y = r.top + h;
+      c.render();
+    });
+    const r = place(el.getBoundingClientRect().width, el.getBoundingClientRect().height);
+    c.anchor = { el, dx: r.width, dy: r.height };
+    c.setMode("arrow");
+    await sleep(140, s);
+    release();
+    done = true;
+    await sleep(380, s);
+  } finally {
+    c.setMode("arrow");
+    box.classList.add("is-done");
+    window.setTimeout(() => box.remove(), done ? 500 : 0);
+  }
 }
 
 export interface FillItem {
@@ -682,9 +726,11 @@ export class CommentThread {
     const r = this.target.getBoundingClientRect();
     if (!r.width && !r.height) {
       this.root.style.display = "none";
+      this.marks.forEach((m) => (m.style.display = "none"));
       return;
     }
     this.root.style.display = "";
+    this.marks.forEach((m) => (m.style.display = ""));
     const lines = this.mode === "text" ? textLines(this.target, 2) : [];
     lines.forEach((line, i) => {
       const m = this.marks[i];

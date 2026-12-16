@@ -292,19 +292,72 @@
   transform: scale(0.2);
 }
 
-/* bloco esperando o Téo: fora do lugar, em rascunho */
+/* bloco esperando alguém desenhar: o espaço fica vazio até o retângulo ser desenhado */
 [data-agent-pending="build"] {
-  transform: translate(var(--build-dx, 0px), var(--build-dy, 24px)) rotate(var(--build-rot, 0deg)) !important;
-  opacity: 0.5 !important;
-  filter: grayscale(1) !important;
-  outline: 2px dashed rgba(59, 130, 246, 0.5);
-  outline-offset: 4px;
+  opacity: 0 !important;
   transition: none !important;
 }
 [data-agent-anim="built"] {
-  transition: transform 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.12), opacity 0.3s ease, filter 0.3s ease !important;
-  outline: 2px solid transparent;
-  outline-offset: 4px;
+  animation: agent-appear 0.45s ease-out both;
+}
+@keyframes agent-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* o retângulo sendo desenhado, com alças e a medida embaixo */
+.agent-draw {
+  position: absolute;
+  border: 1.5px solid var(--draw-color, #3b82f6);
+  background: color-mix(in srgb, var(--draw-color, #3b82f6) 7%, transparent);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.agent-draw.is-done {
+  opacity: 0;
+}
+.agent-draw__handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 1.5px solid var(--draw-color, #3b82f6);
+}
+.agent-draw__handle--tl {
+  left: -5px;
+  top: -5px;
+}
+.agent-draw__handle--tr {
+  right: -5px;
+  top: -5px;
+}
+.agent-draw__handle--bl {
+  left: -5px;
+  bottom: -5px;
+}
+.agent-draw__handle--br {
+  right: -5px;
+  bottom: -5px;
+}
+.agent-draw__size {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--draw-color, #3b82f6);
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* números esperando o Max */

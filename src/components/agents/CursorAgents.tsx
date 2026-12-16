@@ -3,7 +3,7 @@
  *
  * Marcações que os componentes usam (atributos no JSX):
  *   data-agent-type         título que a Nina digita
- *   data-agent-build        bloco que chega fora do lugar e alguém encaixa (Téo, com ajuda)
+ *   data-agent-build        bloco que alguém desenha na hora, do canto ao canto (Téo, com ajuda)
  *   data-agent-fill         container com números [data-fill] que o Max faz subir
  *   data-agent-bars         gráfico cujas barras (filhos diretos) o Max levanta
  *   data-agent-paint        botão que chega em rascunho e o Caio liga
@@ -22,7 +22,7 @@ import {
   circleMetric,
   CommentThread,
   Cursor,
-  dragBlock,
+  drawBlock,
   fillNumbers,
   glideRead,
   highlightLines,
@@ -38,6 +38,7 @@ import {
   type FillItem,
   type Signal,
 } from "./cursorRuntime";
+import { demo, TOUR, type ScreenId } from "@/components/platform-demo/demoStore";
 import "./cursor-agents.css";
 
 const SELECTORS: [TaskKind, string][] = [
@@ -72,8 +73,6 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 
 /** a equipe só entra quando faz sentido */
 const shouldRun = () => typeof window !== "undefined" && !reduced() && !isBot();
-
-let buildIndex = 0;
 
 function prepare(el: HTMLElement, kind: TaskKind): Task {
   const setPending = (v: string | null) => {
@@ -122,11 +121,6 @@ function prepare(el: HTMLElement, kind: TaskKind): Task {
   }
 
   if (kind === "build") {
-    const i = buildIndex++;
-    const side = i % 2 ? 1 : -1;
-    el.style.setProperty("--build-dx", `${side * (34 + (i % 3) * 16)}px`);
-    el.style.setProperty("--build-dy", `${26 + (i % 2) * 18}px`);
-    el.style.setProperty("--build-rot", `${-side * (1.5 + (i % 3) * 0.8)}deg`);
     setPending("build");
     task.release = () => {
       el.setAttribute("data-agent-anim", "built");
@@ -139,7 +133,6 @@ function prepare(el: HTMLElement, kind: TaskKind): Task {
       if (task.done) return;
       task.done = true;
       if (el.hasAttribute("data-agent-pending")) task.release();
-      ["--build-dx", "--build-dy", "--build-rot"].forEach((p) => el.style.removeProperty(p));
     };
     return task;
   }
@@ -220,7 +213,6 @@ export default function CursorAgents() {
   useLayoutEffect(() => {
     if (!shouldRun()) return;
     active.current = true;
-    buildIndex = 0;
     const tasks: Task[] = [];
     for (const [kind, sel] of SELECTORS) {
       document.querySelectorAll<HTMLElement>(sel).forEach((el) => tasks.push(prepare(el, kind)));
@@ -295,7 +287,7 @@ export default function CursorAgents() {
           await typeText(c, t.el, t.nodes ?? [], s);
           break;
         case "build":
-          await dragBlock(c, t.el, t.release, s);
+          await drawBlock(c, t.el, t.release, overlay, s, c.def.color);
           break;
         case "fill":
           await fillNumbers(c, t.el, t.fills ?? [], s);
@@ -375,6 +367,7 @@ export default function CursorAgents() {
       const ok: HTMLElement[] = [];
       for (const el of Array.from(list)) {
         if (recent.includes(el)) continue;
+        if (el.closest("[data-demo]")) continue;
         if ((el.textContent ?? "").trim().length < 24) continue;
         const r = el.getBoundingClientRect();
         if (r.width < 120 || r.top < NAV + 10 || r.bottom > vh() - 30) continue;
@@ -388,8 +381,7 @@ export default function CursorAgents() {
     };
 
     const threads: CommentThread[] = [];
-    const speak = async (el: HTMLElement, s: Signal) => {
-      const text = el.dataset.guide ?? "";
+    const speak = async (el: HTMLElement, s: Signal, text = el.dataset.guide ?? "") => {
       const mode = el.dataset.guideMode === "point" ? "point" : "text";
       let pending: { clear: () => void; marks: HTMLElement[] } | null = null;
       let thread: CommentThread | null = null;
@@ -422,9 +414,78 @@ export default function CursorAgents() {
       }
     };
 
+    // ---------------- apresentação da plataforma ----------------
+    const demoRoot = () => document.querySelector<HTMLElement>("[data-demo]");
+    const demoInView = () => {
+      const el = demoRoot();
+      if (!el || el.closest("[data-agent-pending]")) return false;
+      const r = el.getBoundingClientRect();
+      const seen = Math.min(r.bottom, vh()) - Math.max(r.top, NAV);
+      return seen > Math.min(r.height, vh() - NAV) * 0.55;
+    };
+    const visibleIn = (sel: string) =>
+      Array.from(document.querySelectorAll<HTMLElement>(sel)).find((e) => e.getBoundingClientRect().width > 0) ?? null;
+    const demoNote = (id: ScreenId) => visibleIn(`[data-demo-note="${id}"]`);
+
+    /** o que a Lia faz na demonstração agora: comentar a tela aberta ou abrir a próxima */
+    const demoStep = (): { go: ScreenId | null } | null => {
+      if (!demoInView()) return null;
+      if (!demo.annotated.has(demo.screen) && demoNote(demo.screen)) return { go: null };
+      if (demo.userTookOver) return null;
+      const next = TOUR.find((id) => !demo.annotated.has(id));
+      return next ? { go: next } : null;
+    };
+
+    const runDemo = async (step: { go: ScreenId | null }, s: Signal) => {
+      if (step.go) {
+        const nav = visibleIn(`[data-demo-nav="${step.go}"]`);
+        if (!nav) return;
+        // no celular o menu é uma faixa que rola de lado: traz o botão pra vista antes
+        const strip = nav.parentElement;
+        if (strip && strip.scrollWidth > strip.clientWidth + 4) {
+          strip.scrollTo({ left: nav.offsetLeft - strip.clientWidth / 2 + nav.offsetWidth / 2, behavior: "smooth" });
+          await sleep(350, s);
+        }
+        const r = nav.getBoundingClientRect();
+        await lia.moveTo({ el: nav, dx: Math.min(60, r.width * 0.4), dy: r.height * 0.55 }, 700, s);
+        await sleep(160, s);
+        if (demo.userTookOver) return;
+        await lia.press(s);
+        demo.go(step.go);
+        await sleep(550, s);
+      }
+      const id = demo.screen;
+      const note = demoNote(id);
+      if (!note || demo.annotated.has(id)) return;
+      demo.annotated.add(id);
+      liaTarget = note;
+      await speak(note, s, note.dataset.demoText ?? "");
+      // deixa a tela parada um instante antes de seguir pra próxima
+      await sleep(900, s);
+    };
+
     const guideLoop = async () => {
       await new Promise((r) => window.setTimeout(r, 500));
       while (alive) {
+        const step = demoStep();
+        if (step) {
+          const s: Signal = { cancelled: false };
+          liaSignal = s;
+          liaTarget = demoRoot();
+          lia.busy = true;
+          lia.goal = null;
+          try {
+            await runDemo(step, s);
+          } catch (e) {
+            if (!(e instanceof Cancelled)) console.error("[agentes]", e);
+          } finally {
+            liaSignal = null;
+            liaTarget = null;
+            lia.anchor = null;
+            lia.setMode("arrow");
+          }
+          continue;
+        }
         const g = pickGuide();
         const target = g ?? pickReadable();
         if (!target) {
@@ -552,6 +613,8 @@ export default function CursorAgents() {
           }
         }
         if (liaSignal && liaTarget && offScreen(liaTarget.getBoundingClientRect())) liaSignal.cancelled = true;
+        // o elemento em que ela estava sumiu (a pessoa trocou de tela na demonstração)
+        if (liaSignal && lia.anchor && !lia.anchor.el.getBoundingClientRect().width) liaSignal.cancelled = true;
         threads.forEach((th) => th.place());
         openCards = Array.from(document.querySelectorAll(".agent-comment.is-open .agent-comment__card")).map((el) =>
           el.getBoundingClientRect(),
