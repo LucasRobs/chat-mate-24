@@ -10,6 +10,10 @@ const faqs = [
     a: "Na não oficial o número entra pelo QR Code e manda texto livre. Na oficial, da Meta, o número entra pelo cadastro da Meta e inicia conversas com templates aprovados, com métricas de entrega, leitura e clique. Você pode ter os dois tipos na mesma conta.",
   },
   {
+    q: "Dá pra fazer prospecção ativa pela followop?",
+    a: "Dá. Você monta uma campanha de envio em massa pra uma lista de contatos, com variações de texto e um intervalo entre um envio e outro. Na API oficial, a campanha usa um template aprovado pela Meta. Quem responde cai no Inbox, a IA já atende e o lead entra no CRM.",
+  },
+  {
     q: "A IA responde sozinha? E se eu quiser assumir a conversa?",
     a: "Ela responde seguindo o treinamento que você escreve: quem é a empresa, o que vende, como falar e quando passar pra uma pessoa. No Inbox tem um cadeado que pausa a IA pra um lead específico quando alguém do time assume.",
   },

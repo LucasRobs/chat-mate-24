@@ -43,15 +43,16 @@ const Hero = () => (
         </h1>
 
         <p className="mt-5 text-lg font-medium text-gray-700 sm:text-xl">
-          CRM, follow-up automático e atendente de IA, rodando na API oficial da Meta.
+          CRM, follow-up automático, campanhas de envio em massa e atendimento com IA, rodando na API oficial da Meta.
         </p>
 
         <p
-          data-guide="Na prática: a IA atende quem chega e o follow-up vai atrás de quem sumiu. Você só entra pra fechar."
+          data-guide="Na prática: quem chega é atendido na hora, quem some é lembrado, e quem ainda não te conhece recebe a sua campanha."
           className="mt-4 max-w-2xl text-base font-light leading-relaxed text-gray-500 sm:text-lg"
         >
-          O lead chama e a IA responde na hora, do jeito que você treinou. Se ele não fecha, o follow-up continua a
-          conversa. Se o pix fica pendente, chega a mensagem certa. E você acompanha cada um no CRM.
+          O lead chama e a IA responde na hora, do jeito que você treinou. Se ele some, o follow-up retoma a conversa.
+          E quando você quer cliente novo, solta uma campanha de envio em massa e vai atrás dele. Tudo isso você
+          acompanha no CRM.
         </p>
 
         <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">

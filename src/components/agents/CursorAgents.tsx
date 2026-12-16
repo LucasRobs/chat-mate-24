@@ -16,6 +16,7 @@
  * o React reescreve className quando o componente renderiza de novo.
  */
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { AskCard, TourPill, scrollToY, typeAsk, type TourState } from "./guidedTour";
 import { BUILDERS, GUIDE, HELP_KINDS, type AgentDef, type TaskKind } from "./agents";
 import {
   Cancelled,
@@ -432,6 +433,8 @@ export default function CursorAgents() {
       if (!demoInView()) return null;
       if (!demo.annotated.has(demo.screen) && demoNote(demo.screen)) return { go: null };
       if (demo.userTookOver) return null;
+      // na apresentação guiada ela mostra só algumas telas e segue descendo
+      if (tour === "on" && demoShown >= DEMO_IN_TOUR) return null;
       const next = TOUR.find((id) => !demo.annotated.has(id));
       return next ? { go: next } : null;
     };
@@ -458,10 +461,156 @@ export default function CursorAgents() {
       const note = demoNote(id);
       if (!note || demo.annotated.has(id)) return;
       demo.annotated.add(id);
+      if (tour === "on") demoShown++;
       liaTarget = note;
       await speak(note, s, note.dataset.demoText ?? "");
       // deixa a tela parada um instante antes de seguir pra próxima
       await sleep(900, s);
+    };
+
+    // ---------------- apresentação guiada ----------------
+    const DEMO_IN_TOUR = 4;
+    let tour: TourState = "idle";
+    let tourStarted = false;
+    let demoShown = 0;
+    let askSignal: Signal | null = null;
+    let tourSignal: Signal | null = null;
+    let lookedHere = false;
+    let heroDoneAt = 0;
+    const pill = new TourPill(GUIDE, () => {
+      if (tour === "on") setTour("paused");
+      else {
+        tourStarted = true;
+        setTour("on");
+      }
+    });
+    const setTour = (t: TourState) => {
+      tour = t;
+      if (t !== "on" && tourSignal) tourSignal.cancelled = true;
+      pill.show(tour, tourStarted);
+    };
+
+    /** a primeira dobra terminou: tudo comentado e a equipe parada */
+    const heroDone = () => {
+      const hero = document.querySelector("#inicio");
+      if (!hero || window.scrollY > vh() * 0.4) return false;
+      // conta só o que dá pra ver sem rolar: o resto ela mostra descendo
+      const unsaid = Array.from(hero.querySelectorAll("[data-guide]")).some((g) => {
+        const r = g.getBoundingClientRect();
+        return !said.has(g) && r.height > 0 && r.top < vh() * 0.7;
+      });
+      const building = tasks().some((t) => !t.done && hero.contains(t.el) && inWork(t.el.getBoundingClientRect()));
+      if (unsaid || building) {
+        heroDoneAt = 0;
+        return false;
+      }
+      if (!heroDoneAt) heroDoneAt = performance.now();
+      return performance.now() - heroDoneAt > 900 ? true : "soon";
+    };
+
+    const askToContinue = async () => {
+      setTour("asking");
+      const s: Signal = { cancelled: false };
+      askSignal = s;
+      liaSignal = s;
+      lia.busy = true;
+      lia.goal = null;
+      const card = new AskCard(GUIDE);
+      try {
+        await sleep(250, s);
+        const q: Signal = { cancelled: false };
+        const watch = window.setInterval(() => {
+          if (card.early || s.cancelled) q.cancelled = true;
+        }, 60);
+        try {
+          await typeAsk(lia, card, "Posso continuar? Eu vou descendo a página e te mostrando o resto.", q);
+          const r = card.yes.getBoundingClientRect();
+          await lia.moveTo({ el: card.yes, dx: r.width * 0.55, dy: r.height * 0.6 }, 600, q);
+        } catch (e) {
+          if (!(e instanceof Cancelled) || s.cancelled) throw e;
+        } finally {
+          window.clearInterval(watch);
+        }
+        card.text.nodeValue = "Posso continuar? Eu vou descendo a página e te mostrando o resto.";
+        const ans = await card.ask(5000, s);
+        if (ans === "wait") {
+          tourStarted = true;
+          setTour("paused");
+          card.root.classList.remove("is-asking");
+          card.text.nodeValue = "Combinado, te espero. Quando quiser, é só clicar em Continuar com a Lia.";
+          await sleep(3200, s);
+        } else {
+          if (ans === "timeout") await lia.press(s);
+          tourStarted = true;
+          setTour("on");
+        }
+      } catch (e) {
+        if (!(e instanceof Cancelled)) console.error("[agentes]", e);
+        if (tour === "asking") setTour("off");
+      } finally {
+        askSignal = null;
+        liaSignal = null;
+        lia.anchor = null;
+        lia.setMode("arrow");
+        void card.close();
+      }
+    };
+
+    /** desce até o próximo trecho da página, depois de a equipe montar o que está na tela */
+    const advance = async () => {
+      const s: Signal = { cancelled: false };
+      tourSignal = s;
+      liaSignal = s;
+      lia.busy = true;
+      lia.goal = null;
+      try {
+        const t0 = performance.now();
+        while (performance.now() - t0 < 12500 && tasks().some((t) => !t.done && inWork(t.el.getBoundingClientRect()))) {
+          if (pickGuide()) return;
+          await sleep(200, s);
+        }
+        if (pickGuide()) return;
+        // sem comentário aqui: ela dá uma lida rápida antes de descer
+        if (!lookedHere) {
+          lookedHere = true;
+          const el = pickReadable();
+          if (el) {
+            recent.push(el);
+            if (recent.length > 5) recent.shift();
+            liaTarget = el;
+            await glideRead(lia, el, s);
+            liaTarget = null;
+          }
+          await sleep(500, s);
+          return;
+        }
+        const y0 = window.scrollY;
+        const max = document.documentElement.scrollHeight - vh();
+        if (y0 >= max - 4) {
+          setTour("done");
+          return;
+        }
+        const anchors = Array.from(document.querySelectorAll<HTMLElement>("main section, [data-guide], [data-demo]"))
+          .map((el) => el.getBoundingClientRect().top + y0 - NAV - 28)
+          .filter((y) => y > y0 + 140)
+          .sort((a, b) => a - b);
+        const to = Math.min(anchors[0] ?? max, y0 + vh() * 0.75, max);
+        lia.anchor = null;
+        lia.goalSpeed = 2.2;
+        lia.busy = false;
+        lia.goal = { x: Math.max(24, vw() * 0.08), y: vh() * 0.55 };
+        await scrollToY(to, s);
+        lookedHere = false;
+        await sleep(450, s);
+      } catch (e) {
+        if (!(e instanceof Cancelled)) console.error("[agentes]", e);
+      } finally {
+        if (tourSignal === s) tourSignal = null;
+        liaSignal = null;
+        liaTarget = null;
+        lia.anchor = null;
+        lia.setMode("arrow");
+      }
     };
 
     const guideLoop = async () => {
@@ -487,6 +636,21 @@ export default function CursorAgents() {
           continue;
         }
         const g = pickGuide();
+        if (!g && tour === "idle") {
+          const h = heroDone();
+          if (h === true) {
+            await askToContinue();
+            continue;
+          }
+          if (h === "soon") {
+            await new Promise((r) => window.setTimeout(r, 200));
+            continue;
+          }
+        }
+        if (!g && tour === "on") {
+          await advance();
+          continue;
+        }
         const target = g ?? pickReadable();
         if (!target) {
           // nada pra ler na tela: passeia pela lateral esperando
@@ -683,6 +847,22 @@ export default function CursorAgents() {
     document.addEventListener("focusin", takeOver);
     document.addEventListener("click", takeOver, { capture: true });
 
+    // a pessoa rolou, tocou ou clicou na página: a apresentação para e ela segue no ritmo dela
+    const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"];
+    const userMoves = (e: Event) => {
+      if (!e.isTrusted) return;
+      const el = e.target as Element | null;
+      if (el?.closest?.(".agent-ask, .agent-tour-pill, .agent-comment")) return;
+      if (e.type === "keydown" && !SCROLL_KEYS.includes((e as KeyboardEvent).key)) return;
+      if (tour === "asking") {
+        if (askSignal) askSignal.cancelled = true;
+        setTour("off");
+      } else if (tour === "on") setTour("off");
+      else if (tour === "idle" && e.type !== "pointerdown") setTour("off");
+    };
+    const INPUTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    INPUTS.forEach((t) => window.addEventListener(t, userMoves, { passive: true, capture: true }));
+
     const onVisibility = () => {
       if (document.hidden) all.forEach((c) => c.quiet());
     };
@@ -695,7 +875,12 @@ export default function CursorAgents() {
       document.removeEventListener("focusin", takeOver);
       document.removeEventListener("click", takeOver, { capture: true });
       document.removeEventListener("visibilitychange", onVisibility);
+      INPUTS.forEach((t) => window.removeEventListener(t, userMoves, { capture: true }));
       if (liaSignal) liaSignal.cancelled = true;
+      if (askSignal) askSignal.cancelled = true;
+      if (tourSignal) tourSignal.cancelled = true;
+      pill.destroy();
+      document.querySelectorAll(".agent-ask").forEach((n) => n.remove());
       tasks().forEach(finalizeTask);
       all.forEach((c) => c.destroy());
       threads.forEach((th) => th.destroy());

@@ -20,9 +20,9 @@ export type ScreenId =
 export const TOUR: ScreenId[] = [
   "overview",
   "inbox",
+  "mass-send",
   "clients",
   "flows",
-  "mass-send",
   "templates",
   "agents",
   "whatsapps",

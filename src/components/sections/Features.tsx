@@ -114,8 +114,8 @@ const features: Feature[] = [
   },
   {
     icon: Megaphone,
-    title: "Disparo em massa",
-    text: "Campanha pra uma lista de contatos, com variações de texto e intervalo entre os envios, ou com template aprovado na API oficial.",
+    title: "Campanhas de envio em massa",
+    text: "Prospecção ativa pra uma lista de contatos, com variações de texto e intervalo entre os envios, ou com template aprovado na API oficial. Quem responde já cai no Inbox.",
     detail: (
       <div>
         <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
@@ -146,7 +146,7 @@ const Features = () => (
       <div className="mx-auto max-w-2xl text-center">
         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:text-sm">Funcionalidades</span>
         <h2 data-agent-type className="mt-5 text-3xl font-semibold leading-[1.1] tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
-          Tudo que a sua venda no WhatsApp precisa
+          Tudo que a sua venda no WhatsApp precisa, do primeiro contato ao pós-venda
         </h2>
         <p className="mt-4 text-base font-light leading-relaxed text-gray-500 sm:text-lg">
           Cada parte funciona sozinha. O bom mesmo é quando elas conversam entre si, e aqui elas conversam.

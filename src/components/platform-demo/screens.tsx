@@ -584,7 +584,7 @@ const MassSendList = () => (
             {...(k === 0
               ? note(
                   "mass-send",
-                  "Essa campanha está rodando agora pra 1.200 alunos antigos, com um intervalo entre um envio e outro pra conversa ficar natural.",
+                  "Aqui é a prospecção ativa. Essa campanha está indo pra 1.200 contatos de uma lista de interessados, com intervalo entre um envio e outro pra conversa ficar natural.",
                 )
               : {})}
           >

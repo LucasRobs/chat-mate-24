@@ -1,8 +1,27 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Bot, Clock3, CreditCard, MessageCircle, Repeat } from "lucide-react";
+import { ArrowRight, Bot, Clock3, CreditCard, Megaphone, MessageCircle, Repeat } from "lucide-react";
 import { REGISTER_URL } from "./Hero";
 
 const moments = [
+  {
+    step: "Quando você quer cliente novo",
+    icon: Megaphone,
+    title: "A campanha vai atrás de quem ainda não te conhece",
+    text: "Você sobe a lista, escreve a mensagem com variações e escolhe o intervalo entre um envio e outro. Quem responde cai no Inbox, a IA já atende e o lead entra no CRM.",
+    metric: { v: "142", l: "conversas abertas na última campanha" },
+    ui: (
+      <div>
+        <div className="flex items-center justify-between text-[10px] text-gray-500">
+          <span className="font-medium text-gray-700">Lista de interessados</span>
+          <span>864 de 1.200</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-full w-[72%] rounded-full bg-[#16B763]" />
+        </div>
+        <p className="mt-1.5 text-[10px] text-gray-400">Intervalo de 40 a 90 s entre os envios</p>
+      </div>
+    ),
+  },
   {
     step: "Quando o lead chama",
     icon: MessageCircle,
@@ -70,24 +89,29 @@ const HowItWorks = () => (
           data-agent-type
           className="mt-5 text-3xl font-semibold leading-[1.1] tracking-tight text-gray-900 sm:text-4xl md:text-5xl"
         >
-          Três momentos em que a followop trabalha por você
+          Quatro momentos em que a followop trabalha por você
         </h2>
         <p className="mt-4 text-base font-light leading-relaxed text-gray-500 sm:text-lg">
-          É onde a venda costuma ficar parada no WhatsApp. Em cada um deles tem uma parte da plataforma cuidando do lead.
+          Do primeiro contato com quem ainda não te conhece até o pagamento. Em cada um deles tem uma parte da plataforma cuidando do lead.
         </p>
       </div>
 
-      <div className="mt-12 grid gap-4 sm:gap-5 md:grid-cols-3">
+      <div className="mt-12 grid gap-4 sm:gap-5 md:grid-cols-2">
         {moments.map((m, i) => (
           <article
             key={m.title}
             data-agent-build
-            {...(i === 2
+            {...(i === 0
               ? {
-                  "data-guide": "Repara nesse aqui. Pix gerado e não pago costuma ser a venda mais perto de acontecer.",
+                  "data-guide": "Esse é o lado da prospecção ativa. Além de responder quem chega, a followop vai atrás de lead novo.",
                   "data-guide-mode": "point",
                 }
-              : {})}
+              : i === 3
+                ? {
+                    "data-guide": "Repara nesse aqui. Pix gerado e não pago costuma ser a venda mais perto de acontecer.",
+                    "data-guide-mode": "point",
+                  }
+                : {})}
             className="flex flex-col rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
           >
             <div className="flex items-center gap-2 text-xs font-medium text-gray-500">

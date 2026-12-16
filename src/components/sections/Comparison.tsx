@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 
 const rows = [
+  { label: "Prospecção", manual: "Mandar mensagem uma por uma no celular", followop: "Campanha pra lista inteira, com intervalo entre os envios" },
   { label: "Primeira resposta", manual: "Quando alguém vê a mensagem", followop: "Na hora, inclusive de madrugada" },
   { label: "Follow-up", manual: "Depende de alguém lembrar", followop: "Sequência que para quando o lead responde" },
   { label: "Pix e carrinho", manual: "Fica pra depois", followop: "Mensagem certa pra cada evento do gateway" },
