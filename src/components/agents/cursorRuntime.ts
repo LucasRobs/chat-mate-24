@@ -29,6 +29,9 @@ const ARROW_DIR = -113.4;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+/** ritmo da Lia: 1 é o original, menor é mais rápido */
+export const PACE = 0.75;
+
 export const sleep = (ms: number, s: Signal) =>
   new Promise<void>((resolve, reject) => {
     if (s.cancelled) return reject(new Cancelled());
@@ -292,9 +295,9 @@ export async function glideRead(c: Cursor, el: Element, s: Signal) {
       const base = el.getBoundingClientRect();
       const dy = line.top - base.top + line.height * 0.55;
       const x0 = line.left - base.left;
-      await c.moveTo({ el, dx: x0, dy }, 650, s);
+      await c.moveTo({ el, dx: x0, dy }, 650 * PACE, s);
       const width = line.width;
-      await animate(Math.max(700, width * 2.6), s, (t) => {
+      await animate(Math.max(700, width * 2.6) * PACE, s, (t) => {
         const r = el.getBoundingClientRect();
         c.x = r.left + x0 + width * t;
         c.y = r.top + dy;
@@ -442,7 +445,7 @@ export async function highlightLines(
   try {
     const base = el.getBoundingClientRect();
     await c.moveTo({ el, dx: lines[0].left - base.left, dy: lines[0].top - base.top + lines[0].height / 2 }, 600, s);
-    await animate(Math.max(500, Math.min(1800, count * 16)), s, (t) => {
+    await animate(Math.max(500, Math.min(1800, count * 16)) * PACE, s, (t) => {
       const r = endAt(Math.max(1, Math.round(count * easeOut(t))));
       if (r.height) {
         c.x = r.right;
@@ -917,7 +920,7 @@ export async function writeComment(c: Cursor, t: CommentThread, full: string, s:
       c.y = p.y;
       c.render();
       const ch = full[i - 1];
-      await sleep(ch === " " ? 34 : ch === "." || ch === "," ? 120 : 16 + Math.random() * 18, s);
+      await sleep((ch === " " ? 34 : ch === "." || ch === "," ? 120 : 16 + Math.random() * 18) * PACE, s);
     }
   } finally {
     t.text.nodeValue = full;

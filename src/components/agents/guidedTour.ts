@@ -1,4 +1,4 @@
-import { Cancelled, sleep, type Cursor, type Signal } from "./cursorRuntime";
+import { Cancelled, PACE, sleep, type Cursor, type Signal } from "./cursorRuntime";
 import type { AgentDef } from "./agents";
 
 /**
@@ -37,6 +37,20 @@ export async function scrollToY(y: number, s: Signal) {
   } finally {
     root.style.scrollBehavior = prev;
   }
+}
+
+/**
+ * leva o bloco pro meio da tela (a câmera acompanha a Lia).
+ * Bloco maior que a tela fica com o topo logo abaixo do menu.
+ */
+export async function centerOn(el: Element, s: Signal, nav = 70, extraBelow = 0) {
+  const r = el.getBoundingClientRect();
+  const h = r.height + extraBelow;
+  const room = vh() - nav;
+  const want = h > room - 80 ? nav + 24 : nav + (room - h) / 2;
+  const d = r.top - want;
+  if (Math.abs(d) < 36) return;
+  await scrollToY(window.scrollY + d, s);
 }
 
 /** cartão em que a Lia pergunta se pode continuar, com 5 segundos pra pessoa responder */
@@ -175,7 +189,7 @@ export async function typeAsk(c: Cursor, card: AskCard, full: string, s: Signal)
       c.y = p.y;
       c.render();
       const ch = full[i - 1];
-      await sleep(ch === " " ? 34 : ch === "." || ch === "," || ch === "?" ? 120 : 16 + Math.random() * 18, s);
+      await sleep((ch === " " ? 34 : ch === "." || ch === "," || ch === "?" ? 120 : 16 + Math.random() * 18) * PACE, s);
     }
   } finally {
     card.text.nodeValue = full;

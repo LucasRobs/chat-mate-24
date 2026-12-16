@@ -16,10 +16,11 @@
  * o React reescreve className quando o componente renderiza de novo.
  */
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { AskCard, TourPill, scrollToY, typeAsk, type TourState } from "./guidedTour";
+import { AskCard, TourPill, centerOn, scrollToY, typeAsk, type TourState } from "./guidedTour";
 import { BUILDERS, GUIDE, HELP_KINDS, type AgentDef, type TaskKind } from "./agents";
 import {
   Cancelled,
+  PACE,
   circleMetric,
   CommentThread,
   Cursor,
@@ -400,12 +401,18 @@ export default function CursorAgents() {
         }
         thread.place();
         threads.push(thread);
+        // na apresentação a câmera garante que o comentário também apareça
+        if (tour === "on") {
+          await sleep(60, s);
+          const cr = thread.root.querySelector(".agent-comment__card")?.getBoundingClientRect();
+          if (cr && cr.bottom > vh() - 24) await scrollToY(window.scrollY + cr.bottom - vh() + 40, s);
+        }
         await writeComment(lia, thread, text, s);
         const p = thread.caret();
         const br = thread.body.getBoundingClientRect();
         lia.anchor = { el: thread.body, dx: p.x - br.left + 2, dy: p.y - br.top };
         // tempo pra pessoa ler antes do comentário recolher
-        await sleep(Math.max(3500, Math.min(8000, text.length * 55)), s);
+        await sleep(Math.max(3500, Math.min(8000, text.length * 55)) * PACE, s);
       } finally {
         if (pending) pending.clear();
         if (thread) {
@@ -455,7 +462,7 @@ export default function CursorAgents() {
         if (demo.userTookOver) return;
         await lia.press(s);
         demo.go(step.go);
-        await sleep(550, s);
+        await sleep(550 * PACE, s);
       }
       const id = demo.screen;
       const note = demoNote(id);
@@ -465,7 +472,7 @@ export default function CursorAgents() {
       liaTarget = note;
       await speak(note, s, note.dataset.demoText ?? "");
       // deixa a tela parada um instante antes de seguir pra próxima
-      await sleep(900, s);
+      await sleep(900 * PACE, s);
     };
 
     // ---------------- apresentação guiada ----------------
@@ -577,11 +584,12 @@ export default function CursorAgents() {
           if (el) {
             recent.push(el);
             if (recent.length > 5) recent.shift();
+            await centerOn(el.closest("article") ?? el, s, NAV);
             liaTarget = el;
             await glideRead(lia, el, s);
             liaTarget = null;
           }
-          await sleep(500, s);
+          await sleep(500 * PACE, s);
           return;
         }
         const y0 = window.scrollY;
@@ -590,18 +598,27 @@ export default function CursorAgents() {
           setTour("done");
           return;
         }
-        const anchors = Array.from(document.querySelectorAll<HTMLElement>("main section, [data-guide], [data-demo]"))
-          .map((el) => el.getBoundingClientRect().top + y0 - NAV - 28)
-          .filter((y) => y > y0 + 140)
-          .sort((a, b) => a - b);
-        const to = Math.min(anchors[0] ?? max, y0 + vh() * 0.75, max);
+        // próxima parada: o próximo bloco abaixo do meio da tela, centralizado
+        const mid = NAV + (vh() - NAV) / 2;
+        const next = Array.from(document.querySelectorAll<HTMLElement>("main h2, [data-guide], [data-demo], main article"))
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.height > 0 && r.top + r.height / 2 > mid + 80 && !said.has(el);
+          })
+          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+        let to = max;
+        if (next) {
+          const r = next.getBoundingClientRect();
+          to = y0 + (r.height > vh() - NAV - 80 ? r.top - NAV - 24 : r.top + r.height / 2 - mid);
+        }
+        to = Math.min(to, y0 + vh() * 0.75, max);
         lia.anchor = null;
         lia.goalSpeed = 2.2;
         lia.busy = false;
         lia.goal = { x: Math.max(24, vw() * 0.08), y: vh() * 0.55 };
         await scrollToY(to, s);
         lookedHere = false;
-        await sleep(450, s);
+        await sleep(450 * PACE, s);
       } catch (e) {
         if (!(e instanceof Cancelled)) console.error("[agentes]", e);
       } finally {
@@ -624,6 +641,8 @@ export default function CursorAgents() {
           lia.busy = true;
           lia.goal = null;
           try {
+            const root = demoRoot();
+            if (tour === "on" && root) await centerOn(root, s, NAV);
             await runDemo(step, s);
           } catch (e) {
             if (!(e instanceof Cancelled)) console.error("[agentes]", e);
@@ -669,12 +688,13 @@ export default function CursorAgents() {
         try {
           if (g) {
             said.add(g);
+            if (tour === "on") await centerOn(g, s, NAV, vw() < 768 ? 150 : 0);
             await speak(g, s);
           } else {
             recent.push(target);
             if (recent.length > 5) recent.shift();
             await glideRead(lia, target, s);
-            await sleep(500 + Math.random() * 500, s);
+            await sleep((500 + Math.random() * 500) * PACE, s);
           }
         } catch (e) {
           if (!(e instanceof Cancelled)) console.error("[agentes]", e);
