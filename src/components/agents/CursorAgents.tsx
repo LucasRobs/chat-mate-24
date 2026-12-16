@@ -1,232 +1,644 @@
 /**
- * A equipe de cursores. Cada seção marcada com data-stage vira uma cena:
- *   data-stage-trigger   elemento que dispara a cena quando aparece na tela
- *   data-agent-type      título que a Nina digita
- *   data-agent-build     blocos que o Téo arrasta pro lugar
- *   data-agent-read      texto que a Lia marca pra leitura
- *   data-agent-metric    número que o Max circula (data-agent-say = o que ele fala)
- *   data-agent-cta       botão que o Caio aponta e clica (data-agent-say, data-agent-click="false")
- *   data-agent-gather    no fim da cena a equipe se junta em volta desse elemento
+ * Diretor da equipe de cursores.
+ *
+ * Marcações que os componentes usam (atributos no JSX):
+ *   data-agent-type         título que a Nina digita
+ *   data-agent-build        bloco que chega fora do lugar e alguém encaixa (Téo, com ajuda)
+ *   data-agent-fill         container com números [data-fill] que o Max faz subir
+ *   data-agent-bars         gráfico cujas barras (filhos diretos) o Max levanta
+ *   data-agent-paint        botão que chega em rascunho e o Caio liga
+ *   data-agent-metric       número que o Max circula (data-agent-say = o que ele fala)
+ *   data-agent-checks       lista cujos ícones [data-check] a Bia confere um por um
+ *   data-agent-cta          CTA que a equipe rodeia quando não tem obra (data-agent-say = fala do Caio)
+ *   data-guide="..."        comentário que a Lia deixa, estilo Google Docs (data-guide-mode="point" pra blocos)
+ *
+ * Estado visual pendente vai em atributo (data-agent-pending), nunca em className, porque
+ * o React reescreve className quando o componente renderiza de novo.
  */
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { AGENTS } from "./agents";
+import { BUILDERS, GUIDE, HELP_KINDS, type AgentDef, type TaskKind } from "./agents";
 import {
-  buildBlocks,
   Cancelled,
-  circleElement,
-  clickElement,
+  circleMetric,
+  CommentThread,
   Cursor,
-  highlightText,
+  dragBlock,
+  fillNumbers,
+  glideRead,
+  highlightLines,
   Overlay,
-  prepareBuild,
-  prepareTyping,
-  restoreBuild,
-  restoreTyping,
+  paintButton,
+  parseFill,
+  raiseBars,
   sleep,
+  tickChecks,
   typeText,
+  writeComment,
+  zeroFill,
+  type FillItem,
   type Signal,
 } from "./cursorRuntime";
 import "./cursor-agents.css";
 
-const reduced = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SELECTORS: [TaskKind, string][] = [
+  ["type", "[data-agent-type]"],
+  ["build", "[data-agent-build]"],
+  ["fill", "[data-agent-fill]"],
+  ["bars", "[data-agent-bars]"],
+  ["paint", "[data-agent-paint]"],
+  ["metric", "[data-agent-metric]"],
+  ["checks", "[data-agent-checks]"],
+];
 
-type Team = Record<string, Cursor>;
+interface Task {
+  el: HTMLElement;
+  kind: TaskKind;
+  claimed: boolean;
+  done: boolean;
+  seenAt: number;
+  signal: Signal | null;
+  nodes?: { node: Text; full: string }[];
+  fills?: FillItem[];
+  /** coloca o elemento no estado final; pode ser chamado mais de uma vez */
+  finalize: () => void;
+  /** tira só o estado pendente (pra animação de chegada) */
+  release: () => void;
+}
 
-async function runStage(root: HTMLElement, team: Team, overlay: Overlay, s: Signal) {
-  const q = <T extends Element>(sel: string) => Array.from(root.querySelectorAll<T>(sel));
-  const { nina, teo, lia, max, caio } = team;
-  const track = async (c: Cursor, fn: () => Promise<void>) => {
-    c.busy = true;
-    try {
-      await fn();
-    } finally {
-      c.busy = false;
-      c.anchor = null;
-      c.setMode("arrow");
-    }
+const isBot = () =>
+  /bot|crawl|spider|slurp|lighthouse|inspectiontool|facebookexternalhit|whatsapp|preview/i.test(navigator.userAgent);
+
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** a equipe só entra quando faz sentido */
+const shouldRun = () => typeof window !== "undefined" && !reduced() && !isBot();
+
+let buildIndex = 0;
+
+function prepare(el: HTMLElement, kind: TaskKind): Task {
+  const setPending = (v: string | null) => {
+    if (v) el.setAttribute("data-agent-pending", v);
+    else el.removeAttribute("data-agent-pending");
+  };
+  const task: Task = {
+    el,
+    kind,
+    claimed: false,
+    done: false,
+    seenAt: 0,
+    signal: null,
+    finalize: () => {},
+    release: () => setPending(null),
   };
 
-  // 1. redatora escreve o título enquanto o designer encaixa os blocos
-  await Promise.all([
-    track(nina, async () => {
-      for (const el of q<HTMLElement>("[data-agent-type]")) await typeText(nina, el, s);
-    }),
-    track(teo, async () => {
-      const blocks = q<HTMLElement>("[data-agent-build]");
-      if (!blocks.length) return;
-      await sleep(500, s);
-      await buildBlocks(teo, blocks, s);
-    }),
-  ]);
-
-  // 2. guia marca o que ler; analista circula o número
-  await Promise.all([
-    track(lia, async () => {
-      for (const el of q<HTMLElement>("[data-agent-read]")) {
-        if (el.offsetParent === null) continue; // escondido nesse breakpoint
-        await highlightText(lia, el, overlay, s, lia.def.color);
-      }
-    }),
-    track(max, async () => {
-      const el = q<HTMLElement>("[data-agent-metric]").find((e) => e.offsetParent !== null);
-      if (!el) return;
-      await sleep(700, s);
-      if (el.dataset.agentSay) max.say(el.dataset.agentSay, 3200);
-      await circleElement(max, el, overlay, s, max.def.color);
-    }),
-  ]);
-
-  // 3. closer aponta onde comprar
-  await track(caio, async () => {
-    const el = q<HTMLElement>("[data-agent-cta]").find((e) => e.offsetParent !== null);
-    if (!el) return;
-    await clickElement(caio, el, s, { say: el.dataset.agentSay, click: el.dataset.agentClick !== "false" });
-  });
-
-  // 4. a equipe se junta
-  const g = q<HTMLElement>("[data-agent-gather]").find((e) => e.offsetParent !== null);
-  if (g) {
-    const r = g.getBoundingClientRect();
-    const spots = [
-      { dx: -36, dy: r.height / 2 },
-      { dx: r.width + 30, dy: r.height / 2 - 10 },
-      { dx: r.width * 0.25, dy: -34 },
-      { dx: r.width * 0.75, dy: r.height + 30 },
-      { dx: r.width * 0.5, dy: r.height + 36 },
-    ];
-    await Promise.all(
-      Object.values(team).map((c, i) => track(c, async () => {
-        await sleep(i * 120, s);
-        await c.moveTo({ el: g, ...spots[i % spots.length] }, 700, s);
-        c.anchor = { el: g, ...spots[i % spots.length] };
-        await sleep(2600, s);
-      })),
-    );
+  if (kind === "type") {
+    const nodes: { node: Text; full: string }[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n: Node | null;
+    while ((n = walker.nextNode())) {
+      const t = n as Text;
+      if (t.nodeValue && t.nodeValue.trim()) nodes.push({ node: t, full: t.nodeValue });
+    }
+    if (!nodes.length) {
+      task.done = true;
+      return task;
+    }
+    const align = getComputedStyle(el).textAlign;
+    el.style.setProperty("--agent-skel-x", align === "center" ? "50%" : align === "right" ? "100%" : "0%");
+    el.style.minHeight = `${el.getBoundingClientRect().height}px`;
+    nodes.forEach((x) => (x.node.nodeValue = ""));
+    task.nodes = nodes;
+    setPending("type");
+    task.finalize = () => {
+      if (task.done) return;
+      task.done = true;
+      nodes.forEach((x) => (x.node.nodeValue = x.full));
+      el.style.minHeight = "";
+      el.style.removeProperty("--agent-skel-x");
+      el.removeAttribute("data-agent-anim");
+      setPending(null);
+    };
+    return task;
   }
+
+  if (kind === "build") {
+    const i = buildIndex++;
+    const side = i % 2 ? 1 : -1;
+    el.style.setProperty("--build-dx", `${side * (34 + (i % 3) * 16)}px`);
+    el.style.setProperty("--build-dy", `${26 + (i % 2) * 18}px`);
+    el.style.setProperty("--build-rot", `${-side * (1.5 + (i % 3) * 0.8)}deg`);
+    setPending("build");
+    task.release = () => {
+      el.setAttribute("data-agent-anim", "built");
+      setPending(null);
+      window.setTimeout(() => {
+        if (el.getAttribute("data-agent-anim") === "built") el.removeAttribute("data-agent-anim");
+      }, 700);
+    };
+    task.finalize = () => {
+      if (task.done) return;
+      task.done = true;
+      if (el.hasAttribute("data-agent-pending")) task.release();
+      ["--build-dx", "--build-dy", "--build-rot"].forEach((p) => el.style.removeProperty(p));
+    };
+    return task;
+  }
+
+  if (kind === "fill") {
+    const holders = el.hasAttribute("data-fill")
+      ? [el]
+      : Array.from(el.querySelectorAll<HTMLElement>("[data-fill]"));
+    const fills: FillItem[] = [];
+    holders.forEach((h) => {
+      const t = h.firstChild;
+      if (t && t.nodeType === Node.TEXT_NODE && h.childNodes.length === 1) {
+        const f = parseFill(t as Text);
+        if (f) fills.push(f);
+      }
+    });
+    if (!fills.length) {
+      task.done = true;
+      return task;
+    }
+    fills.forEach(zeroFill);
+    task.fills = fills;
+    setPending("fill");
+    task.finalize = () => {
+      if (task.done) return;
+      task.done = true;
+      fills.forEach((f) => (f.node.nodeValue = f.full));
+      setPending(null);
+    };
+    return task;
+  }
+
+  if (kind === "checks") {
+    if (!el.querySelector("[data-check]")) {
+      task.done = true;
+      return task;
+    }
+    setPending("checks");
+    task.finalize = () => {
+      if (task.done) return;
+      task.done = true;
+      setPending(null);
+      el.querySelectorAll("[data-agent-on]").forEach((i) => i.removeAttribute("data-agent-on"));
+    };
+    return task;
+  }
+
+  if (kind === "bars" || kind === "paint") {
+    setPending(kind);
+    task.finalize = () => {
+      if (task.done) return;
+      task.done = true;
+      setPending(null);
+    };
+    return task;
+  }
+
+  // metric: nada pra preparar, só a fala
+  task.finalize = () => {
+    task.done = true;
+  };
+  return task;
 }
+
+const vh = () => window.innerHeight;
+const vw = () => window.innerWidth;
+const NAV = 70;
+
+const inWork = (r: DOMRect) => r.height > 0 && r.top < vh() * 0.88 && r.bottom > NAV + 8;
+const offScreen = (r: DOMRect) => r.bottom < NAV - 20 || r.top > vh() - 8;
 
 export default function CursorAgents() {
   const layerRef = useRef<HTMLDivElement>(null);
-  const enabled = useRef(false);
+  const tasksRef = useRef<Task[]>([]);
+  const active = useRef(false);
 
-  // esconde títulos e desloca blocos antes da primeira pintura
+  // prepara tudo antes da primeira pintura, pra não piscar a página pronta
   useLayoutEffect(() => {
-    if (reduced()) return;
-    enabled.current = true;
-    document.querySelectorAll<HTMLElement>("[data-agent-type]").forEach(prepareTyping);
-    document.querySelectorAll<HTMLElement>("[data-agent-build]").forEach((el, i) => prepareBuild(el, i));
+    if (!shouldRun()) return;
+    active.current = true;
+    buildIndex = 0;
+    const tasks: Task[] = [];
+    for (const [kind, sel] of SELECTORS) {
+      document.querySelectorAll<HTMLElement>(sel).forEach((el) => tasks.push(prepare(el, kind)));
+    }
+    tasksRef.current = tasks.filter((t) => !t.done);
+    document.documentElement.classList.add("agents-on");
     return () => {
-      document.querySelectorAll<HTMLElement>("[data-agent-type]").forEach(restoreTyping);
-      document.querySelectorAll<HTMLElement>("[data-agent-build]").forEach(restoreBuild);
+      tasksRef.current.forEach((t) => {
+        if (t.signal) t.signal.cancelled = true;
+        t.finalize();
+      });
+      tasksRef.current = [];
+      document.documentElement.classList.remove("agents-on");
+      active.current = false;
     };
   }, []);
 
   useEffect(() => {
     const layer = layerRef.current;
-    if (!layer || !enabled.current) return;
+    if (!layer || !active.current) return;
+    let alive = true;
+    const tasks = () => tasksRef.current;
+    const overlay = new Overlay();
 
-    const overlay = new Overlay(document.body);
-    const team: Team = {};
-    AGENTS.forEach((a) => (team[a.id] = new Cursor(a, layer)));
+    const lia = new Cursor(GUIDE, layer, { x: -40, y: vh() * 0.45 });
+    const crew = BUILDERS.map((d, i) => new Cursor(d, layer, { x: vw() + 40, y: 90 + i * 46 }));
+    const all = [lia, ...crew];
 
-    const mouse = { x: -1, y: -1, active: false };
-    const onMove = (e: PointerEvent) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.active = true;
+    // ---------------- tarefas ----------------
+    const finalizeTask = (t: Task) => {
+      if (t.signal) t.signal.cancelled = true;
+      t.finalize();
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
 
-    // loop dos cursores livres
+    const pick = (def: AgentDef): Task | null => {
+      let best: Task | null = null;
+      let bestScore = Infinity;
+      for (const t of tasks()) {
+        if (t.done || t.claimed) continue;
+        const own = def.kinds.includes(t.kind);
+        const help = !own && HELP_KINDS.includes(t.kind);
+        if (!own && !help) continue;
+        // espera o bloco de fora ficar pronto antes de mexer no que está dentro
+        const parentPending = t.el.parentElement?.closest("[data-agent-pending]");
+        if (parentPending) continue;
+        if (t.kind === "metric" && t.el.querySelector("[data-agent-pending]")) continue;
+        const r = t.el.getBoundingClientRect();
+        if (!inWork(r)) continue;
+        const score = (own ? 0 : 100000) + r.top;
+        if (score < bestScore) {
+          bestScore = score;
+          best = t;
+        }
+      }
+      return best;
+    };
+
+    let lastQuip = 0;
+    const maybeQuip = (c: Cursor) => {
+      const now = performance.now();
+      if (now - lastQuip < 9000 || lia.speaking || !c.def.quips.length) return;
+      if (Math.random() < 0.55) return;
+      lastQuip = now;
+      c.say(c.def.quips[Math.floor(Math.random() * c.def.quips.length)], 1700);
+    };
+
+    const run = async (c: Cursor, t: Task, s: Signal) => {
+      switch (t.kind) {
+        case "type":
+          // continua marcado como em obra (a Lia espera), mas sem o rascunho cinza
+          t.el.setAttribute("data-agent-pending", "typing");
+          await typeText(c, t.el, t.nodes ?? [], s);
+          break;
+        case "build":
+          await dragBlock(c, t.el, t.release, s);
+          break;
+        case "fill":
+          await fillNumbers(c, t.el, t.fills ?? [], s);
+          break;
+        case "bars":
+          await raiseBars(c, t.el, t.release, s);
+          break;
+        case "paint":
+          await paintButton(c, t.el, t.release, s);
+          break;
+        case "metric":
+          await circleMetric(c, t.el, overlay, s, c.def.color, t.el.dataset.agentSay);
+          break;
+        case "checks":
+          await tickChecks(c, t.el, s);
+          break;
+      }
+    };
+
+    const builderLoop = async (c: Cursor) => {
+      // entra na tela um de cada vez
+      await new Promise((r) => window.setTimeout(r, 250 + crew.indexOf(c) * 180));
+      while (alive) {
+        const t = pick(c.def);
+        if (!t) {
+          await new Promise((r) => window.setTimeout(r, 180));
+          continue;
+        }
+        t.claimed = true;
+        const s: Signal = { cancelled: false };
+        t.signal = s;
+        c.busy = true;
+        c.parked = false;
+        c.goal = null;
+        c.pointAt = null;
+        c.flip = null;
+        // só comenta o próprio trabalho, não quando está ajudando outro
+        if (t.kind !== "metric" && c.def.kinds.includes(t.kind)) maybeQuip(c);
+        try {
+          await run(c, t, s);
+        } catch (e) {
+          if (!(e instanceof Cancelled)) console.error("[agentes]", e);
+        } finally {
+          t.signal = null;
+          t.finalize();
+          c.busy = false;
+          c.anchor = null;
+          c.setMode("arrow");
+        }
+      }
+    };
+
+    // ---------------- Lia ----------------
+    const said = new WeakSet<Element>();
+    const recent: Element[] = [];
+    let liaSignal: Signal | null = null;
+    let liaTarget: Element | null = null;
+
+    const pendingNear = (el: Element) =>
+      !!el.closest("[data-agent-pending]") || !!el.querySelector("[data-agent-pending]");
+
+    const pickGuide = (): HTMLElement | null => {
+      const list = document.querySelectorAll<HTMLElement>("[data-guide]");
+      for (const el of Array.from(list)) {
+        if (said.has(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.height || r.top < NAV || r.top > vh() * 0.7 || r.bottom < NAV + 40) continue;
+        // comentário fora de ordem confunde: se o anterior ainda está em obra, ela espera
+        if (pendingNear(el)) return null;
+        return el;
+      }
+      return null;
+    };
+
+    const pickReadable = (): HTMLElement | null => {
+      const list = document.querySelectorAll<HTMLElement>("main p, main li, main h3, main td");
+      const ok: HTMLElement[] = [];
+      for (const el of Array.from(list)) {
+        if (recent.includes(el)) continue;
+        if ((el.textContent ?? "").trim().length < 24) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 120 || r.top < NAV + 10 || r.bottom > vh() - 30) continue;
+        if (pendingNear(el)) continue;
+        ok.push(el);
+      }
+      if (!ok.length) return null;
+      // prefere o que está mais perto do meio da tela, onde a pessoa costuma estar lendo
+      ok.sort((a, b) => Math.abs(a.getBoundingClientRect().top - vh() * 0.45) - Math.abs(b.getBoundingClientRect().top - vh() * 0.45));
+      return ok[Math.floor(Math.random() * Math.min(3, ok.length))];
+    };
+
+    const threads: CommentThread[] = [];
+    const speak = async (el: HTMLElement, s: Signal) => {
+      const text = el.dataset.guide ?? "";
+      const mode = el.dataset.guideMode === "point" ? "point" : "text";
+      let pending: { clear: () => void; marks: HTMLElement[] } | null = null;
+      let thread: CommentThread | null = null;
+      try {
+        if (mode === "point") {
+          const r = el.getBoundingClientRect();
+          await lia.moveTo({ el, dx: Math.max(16, r.width - 40), dy: 22 }, 800, s);
+        } else {
+          pending = await highlightLines(lia, el, overlay, s, "#FBBF24", 2);
+        }
+        thread = new CommentThread(overlay, el, GUIDE, mode);
+        if (pending) {
+          thread.adoptMarks(pending.marks);
+          pending = null;
+        }
+        thread.place();
+        threads.push(thread);
+        await writeComment(lia, thread, text, s);
+        const p = thread.caret();
+        const br = thread.body.getBoundingClientRect();
+        lia.anchor = { el: thread.body, dx: p.x - br.left + 2, dy: p.y - br.top };
+        // tempo pra pessoa ler antes do comentário recolher
+        await sleep(Math.max(3500, Math.min(8000, text.length * 55)), s);
+      } finally {
+        if (pending) pending.clear();
+        if (thread) {
+          thread.text.nodeValue = text;
+          thread.settle();
+        }
+      }
+    };
+
+    const guideLoop = async () => {
+      await new Promise((r) => window.setTimeout(r, 500));
+      while (alive) {
+        const g = pickGuide();
+        const target = g ?? pickReadable();
+        if (!target) {
+          // nada pra ler na tela: passeia pela lateral esperando
+          lia.busy = false;
+          lia.anchor = null;
+          lia.goalSpeed = 1.6;
+          lia.goal = { x: Math.max(24, vw() * (0.06 + Math.random() * 0.12)), y: vh() * (0.35 + Math.random() * 0.35) };
+          await new Promise((r) => window.setTimeout(r, 900));
+          continue;
+        }
+        const s: Signal = { cancelled: false };
+        liaSignal = s;
+        liaTarget = target;
+        lia.busy = true;
+        lia.goal = null;
+        try {
+          if (g) {
+            said.add(g);
+            await speak(g, s);
+          } else {
+            recent.push(target);
+            if (recent.length > 5) recent.shift();
+            await glideRead(lia, target, s);
+            await sleep(500 + Math.random() * 500, s);
+          }
+        } catch (e) {
+          if (!(e instanceof Cancelled)) console.error("[agentes]", e);
+        } finally {
+          liaSignal = null;
+          liaTarget = null;
+          lia.anchor = null;
+          lia.setMode("arrow");
+        }
+      }
+    };
+
+    // ---------------- órbita na CTA e estacionamento ----------------
+    let cta: HTMLElement | null = null;
+    let lastCta: HTMLElement | null = null;
+    const saidCta = new WeakSet<Element>();
+    let phase = 0;
+    let lastScan = 0;
+    /** cartões de comentário abertos: a equipe não para em cima deles */
+    let openCards: DOMRect[] = [];
+    const keepOff = (p: { x: number; y: number }) => {
+      for (const r of openCards) {
+        const m = 34;
+        if (p.x > r.left - m && p.x < r.right + m && p.y > r.top - m && p.y < r.bottom + m) {
+          const opts = [
+            { x: r.left - m, y: p.y, d: p.x - (r.left - m) },
+            { x: r.right + m, y: p.y, d: r.right + m - p.x },
+            { x: p.x, y: r.top - m, d: p.y - (r.top - m) },
+            { x: p.x, y: r.bottom + m, d: r.bottom + m - p.y },
+          ].filter((o) => o.x > 8 && o.x < vw() - 30 && o.y > NAV && o.y < vh() - 20);
+          opts.sort((a, b) => a.d - b.d);
+          if (opts[0]) return { x: opts[0].x, y: opts[0].y };
+        }
+      }
+      return p;
+    };
+
+    const scanCta = () => {
+      let best: HTMLElement | null = null;
+      let bestD = Infinity;
+      document.querySelectorAll<HTMLElement>("[data-agent-cta]").forEach((el) => {
+        if (el.hasAttribute("data-agent-pending")) return;
+        const r = el.getBoundingClientRect();
+        if (!r.height || r.top < NAV + 30 || r.bottom > vh() - 40) return;
+        const d = Math.abs(r.top + r.height / 2 - vh() / 2);
+        if (d < bestD) {
+          bestD = d;
+          best = el;
+        }
+      });
+      return best as HTMLElement | null;
+    };
+
+    const orbitPoint = (r: DOMRect, t: number) => {
+      const pad = vw() < 640 ? 20 : 26;
+      const a = r.width / 2 + pad;
+      const b = r.height / 2 + pad;
+      const ang = t * Math.PI * 2;
+      const c = Math.cos(ang);
+      const s = Math.sin(ang);
+      // superelipse: contorno arredondado colado no botão
+      const x = r.left + r.width / 2 + a * Math.sign(c) * Math.pow(Math.abs(c), 0.5);
+      const y = r.top + r.height / 2 + b * Math.sign(s) * Math.pow(Math.abs(s), 0.5);
+      return {
+        x: Math.max(12, Math.min(vw() - 40, x)),
+        y: Math.max(NAV + 6, Math.min(vh() - 30, y)),
+      };
+    };
+
+    const dock = (i: number) =>
+      vw() < 768
+        ? { x: vw() - 28, y: vh() * 0.36 + i * 40 }
+        : { x: vw() - 128, y: vh() * 0.3 + i * 56 };
+
+    // ---------------- loop de animação ----------------
     let raf = 0;
     let last = performance.now();
-    const loop = (now: number) => {
+    const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      Object.values(team).forEach((c) => {
-        if (!c.busy || c.anchor) c.idle(dt, now, mouse);
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
 
-    // cenas
-    const stages = Array.from(document.querySelectorAll<HTMLElement>("[data-stage]"));
-    const state = new Map<HTMLElement, { done: boolean; signal: Signal | null }>();
-    stages.forEach((st) => state.set(st, { done: false, signal: null }));
+      if (now - lastScan > 200) {
+        lastScan = now;
+        cta = scanCta();
+        // obra que ficou pra trás (a pessoa já passou) ou que esperou demais fica pronta na hora
+        for (const t of tasks()) {
+          if (t.done) continue;
+          const r = t.el.getBoundingClientRect();
+          if (t.claimed) {
+            if (t.signal && offScreen(r)) t.signal.cancelled = true;
+            continue;
+          }
+          if (r.height && r.bottom < 0) {
+            t.finalize();
+            continue;
+          }
+          if (inWork(r)) {
+            if (!t.seenAt) t.seenAt = now;
+            else if (now - t.seenAt > 12000) t.finalize();
+          }
+        }
+        if (liaSignal && liaTarget && offScreen(liaTarget.getBoundingClientRect())) liaSignal.cancelled = true;
+        threads.forEach((th) => th.place());
+        openCards = Array.from(document.querySelectorAll(".agent-comment.is-open .agent-comment__card")).map((el) =>
+          el.getBoundingClientRect(),
+        );
+      }
 
-    let current: HTMLElement | null = null;
-    const cancel = (st: HTMLElement) => {
-      const s = state.get(st)!;
-      if (s.signal) s.signal.cancelled = true;
-      s.signal = null;
-      if (current === st) current = null;
-    };
-    const start = (st: HTMLElement) => {
-      const s = state.get(st)!;
-      if (s.done || s.signal) return;
-      if (current && current !== st) cancel(current);
-      current = st;
-      const signal: Signal = { cancelled: false };
-      s.signal = signal;
-      runStage(st, team, overlay, signal)
-        .then(() => {
-          s.done = true;
-        })
-        .catch((e) => {
-          if (!(e instanceof Cancelled)) console.error(e);
-          // cena interrompida: garante que nada ficou pela metade
-          st.querySelectorAll<HTMLElement>("[data-agent-type]").forEach(restoreTyping);
-          st.querySelectorAll<HTMLElement>("[data-agent-build]").forEach(restoreBuild);
-        })
-        .finally(() => {
-          if (s.signal === signal) s.signal = null;
-          if (current === st) current = null;
-          Object.values(team).forEach((c) => c.quiet());
+      const idle = crew.filter((c) => !c.busy);
+      if (cta) {
+        const r = cta.getBoundingClientRect();
+        const perim = Math.PI * (r.width + r.height + 60);
+        phase = (phase + (dt * 52) / perim) % 1;
+        idle.forEach((c, i) => {
+          const p = orbitPoint(r, phase + i / idle.length);
+          c.parked = false;
+          c.goalSpeed = 6;
+          c.goal = keepOff(p);
+          const inside = p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom;
+          c.pointAt = inside
+            ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+            : { x: Math.max(r.left, Math.min(r.right, p.x)), y: Math.max(r.top, Math.min(r.bottom, p.y)) };
+          c.flip = { x: p.x < r.left + r.width / 2, y: p.y < r.top + r.height / 2 };
         });
-    };
+        if (cta !== lastCta) {
+          lastCta = cta;
+          const caio = crew.find((c) => c.def.id === "caio");
+          if (caio && !caio.busy && !saidCta.has(cta) && cta.dataset.agentSay) {
+            saidCta.add(cta);
+            caio.say(cta.dataset.agentSay, 3000);
+          }
+        }
+      } else {
+        lastCta = null;
+        idle.forEach((c) => {
+          c.parked = true;
+          c.goalSpeed = 3;
+          c.goal = keepOff(dock(crew.indexOf(c)));
+          c.pointAt = null;
+          c.flip = null;
+        });
+      }
 
-    const triggerObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const st = (e.target as HTMLElement).closest<HTMLElement>("[data-stage]");
-          if (st) start(st);
-        });
-      },
-      { threshold: 0.9, rootMargin: "-6% 0px -6% 0px" },
-    );
-    const rootObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) cancel(e.target as HTMLElement);
-        });
-      },
-      { threshold: 0 },
-    );
-    stages.forEach((st) => {
-      const trig = st.querySelector<HTMLElement>("[data-stage-trigger]") ?? st;
-      triggerObs.observe(trig);
-      rootObs.observe(st);
-    });
+      all.forEach((c) => c.step(dt));
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    crew.forEach((c) => void builderLoop(c));
+    void guideLoop();
+
+    // ---------------- a pessoa sempre manda ----------------
+    // se ela for mexer num bloco ainda em obra, ele fica pronto na hora
+    // passar o mouse num botão em rascunho liga ele; clicar ou focar qualquer bloco em obra
+    // deixa ele pronto. Rolar a página não conta, senão a obra some debaixo do mouse parado.
+    const takeOver = (e: Event) => {
+      const el = (e.target as Element | null)?.closest?.("[data-agent-pending]");
+      if (!el) return;
+      if (e.type === "pointerover") {
+        const pe = e as PointerEvent;
+        if (pe.pointerType !== "mouse" || el.getAttribute("data-agent-pending") !== "paint") return;
+      }
+      tasks()
+        .filter((t) => !t.done && (t.el === el || t.el.contains(el) || el.contains(t.el)))
+        .forEach(finalizeTask);
+    };
+    document.addEventListener("pointerover", takeOver, { passive: true });
+    document.addEventListener("focusin", takeOver);
+    document.addEventListener("click", takeOver, { capture: true });
 
     const onVisibility = () => {
-      if (document.hidden && current) cancel(current);
+      if (document.hidden) all.forEach((c) => c.quiet());
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
-      triggerObs.disconnect();
-      rootObs.disconnect();
-      stages.forEach(cancel);
-      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerover", takeOver);
+      document.removeEventListener("focusin", takeOver);
+      document.removeEventListener("click", takeOver, { capture: true });
       document.removeEventListener("visibilitychange", onVisibility);
+      if (liaSignal) liaSignal.cancelled = true;
+      tasks().forEach(finalizeTask);
+      all.forEach((c) => c.destroy());
+      threads.forEach((th) => th.destroy());
       overlay.destroy();
-      layer.innerHTML = "";
     };
   }, []);
 
-  return <div ref={layerRef} className="agent-layer" aria-hidden />;
+  return <div ref={layerRef} className="agent-layer" aria-hidden="true" />;
 }

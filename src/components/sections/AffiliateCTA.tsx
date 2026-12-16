@@ -28,8 +28,8 @@ export default function AffiliateCTA() {
               variant="apple"
               className="inline-flex items-center justify-center gap-2 text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-4 h-auto animated-button font-medium w-full sm:w-auto hover:scale-105 active:scale-95 shadow-lg shadow-[#A2DE5D]/20 transition-all cursor-pointer"
             >
-              <a href="/afiliados">
-                QUERO CONHECER O CLUBE
+              <a href="/afiliados" data-track="afiliados">
+                Conhecer o clube
                 <span className="bg-[#33334F] text-white p-1 rounded-full flex items-center justify-center w-5 h-5 ml-1">
                   <ArrowRight size={12} />
                 </span>

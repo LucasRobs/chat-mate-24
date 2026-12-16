@@ -70,7 +70,7 @@ const Testimonials = () => {
   }, []);
 
   return (
-    <section id="testimonials" data-stage="testimonials" className="bg-white relative overflow-hidden">
+    <section id="testimonials" className="bg-white relative overflow-hidden">
       {/* Background patterns */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
@@ -126,7 +126,7 @@ const Testimonials = () => {
                   ))}
                 </div>
 
-                <p data-agent-read {...(index === 0 ? { "data-stage-trigger": true } : {})} className="text-sm sm:text-base md:text-lg text-gray-700 italic leading-relaxed">
+                <p className="text-sm sm:text-base md:text-lg text-gray-700 italic leading-relaxed">
                   "{testimonial.content}"
                 </p>
 

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Menu, X, User, Rocket, Users, PieChart } from "lucide-react";
+import { Menu, X, User, Rocket, PieChart, Workflow, HelpCircle } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -21,7 +21,7 @@ export default function Navbar() {
       const currentY = window.scrollY;
       setScrollY(currentY);
 
-      const sections = ["features", "partners", "pricing"];
+      const sections = ["como-funciona", "features", "pricing", "faq"];
       for (const id of sections) {
         const el = document.getElementById(id);
         if (el) {
@@ -60,9 +60,10 @@ export default function Navbar() {
   };
 
   const navItems = [
+    { id: "como-funciona", label: "Como funciona", icon: Workflow },
     { id: "features", label: "Funcionalidades", icon: Rocket },
-    { id: "partners", label: "Parceiros", icon: Users },
-    { id: "pricing", label: "Planos", icon: PieChart }
+    { id: "pricing", label: "Planos", icon: PieChart },
+    { id: "faq", label: "Dúvidas", icon: HelpCircle }
   ];
 
   return (
@@ -71,8 +72,8 @@ export default function Navbar() {
         "fixed z-50 inset-x-4 mx-auto transition-all duration-500 ease-in-out backdrop-blur-md animate-fade-in-down rounded-full",
         isDarkTheme ? "bg-zinc-950/80" : "bg-white/60 acrylic",
         scrollY > 10
-          ? "max-w-[560px] shadow-lg top-2 h-12"
-          : "max-w-[620px] shadow-md top-2 h-14",
+          ? "max-w-[640px] shadow-lg top-2 h-12"
+          : "max-w-[700px] shadow-md top-2 h-14",
         isMobile && "max-w-full h-12"
       )}
     >

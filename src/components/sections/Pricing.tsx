@@ -78,22 +78,23 @@ const Pricing = () => {
   ];
 
   return (
-    <section id="pricing" data-stage="pricing" className="bg-white relative py-20 overflow-hidden">
+    <section id="pricing" className="bg-white relative py-20 overflow-hidden">
       {/* Tech decorative background */}
       <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-green-50/50 rounded-full blur-[100px] -z-10 animate-smoke"></div>
       <div className="absolute bottom-1/4 right-0 w-[400px] h-[400px] bg-blue-50/40 rounded-full blur-[80px] -z-10 animate-smoke delay-700"></div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 text-center relative z-10">
         <div className="blur-reveal" style={{ transitionDelay: "100ms" }}>
-          <span className="bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-medium tracking-wide animate-pulse">
-            Investimento
+          <span className="bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-medium tracking-wide">
+            Planos
           </span>
-          <h2 data-agent-type data-stage-trigger className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
-            Escolha o plano ideal <br className="hidden sm:block" />
-            <span className="text-[#16B763]">para o seu negócio</span>
+          <h2 data-agent-type className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
+            Escolha o plano pelo <br className="hidden sm:block" />
+            <span className="text-[#16B763]">tamanho da sua operação</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto font-light">
-            Sem compromisso de fidelidade. Cancele quando quiser.
+            Todo plano tem 15 dias de teste e nenhum tem fidelidade. O que muda é quantos números você conecta e o
+            volume de mensagens e atendimentos do mês.
           </p>
         </div>
 
@@ -172,8 +173,11 @@ const Pricing = () => {
                             href="https://www.followop.com.br/pricing"
                             target="_blank"
                             rel="noopener noreferrer"
+                            data-agent-cta
+                            {...(plan.isPopular ? { "data-agent-say": "15 dias de teste no Growth" } : {})}
+                            data-track={`planos_${plan.id}_teste_gratis`}
                           >
-                            Teste grátis 15 dias
+                            Testar 15 dias grátis
                             <ArrowRight size={14} />
                           </a>
                         </Button>
@@ -184,8 +188,8 @@ const Pricing = () => {
                           size="default"
                           className="w-full text-sm py-2 border-gray-300 hover:bg-gray-50 text-gray-900 group"
                         >
-                          <a href="/scale-up">
-                            Conhecer Plano Enterprise
+                          <a href="/scale-up" data-track="planos_scale_up">
+                            Conhecer o Scale Up
                             <ArrowRight size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                           </a>
                         </Button>
@@ -204,6 +208,13 @@ const Pricing = () => {
             return (
               <div
                 key={index}
+                data-agent-build
+                {...(plan.isPopular
+                  ? {
+                      "data-guide": "A maioria começa pelo Growth. Ele libera até 3 números, o CRM e a API oficial.",
+                      "data-guide-mode": "point",
+                    }
+                  : {})}
                 className={`blur-reveal p-6 lg:p-8 bg-white/70 backdrop-blur-md shadow-sm hover:shadow-md rounded-[32px] min-h-[420px] flex flex-col justify-between group relative ${plan.isPopular ? "border-2 border-primary mt-6" : "border border-gray-100 mt-6"} hover:-translate-y-2 transition-transform duration-500`}
                 style={{ transitionDelay: `${200 + index * 200}ms` }}
               >
@@ -217,16 +228,19 @@ const Pricing = () => {
                     <h3 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900">{plan.title}</h3>
                     <p className="text-gray-600 mt-1 text-xs sm:text-sm">{plan.for}</p>
                     {plan.price && (
-                      <p {...(plan.isPopular ? { "data-agent-metric": true, "data-agent-say": "O que mais sai aqui" } : {})} className="text-xl sm:text-2xl md:text-3xl font-bold text-primary mt-2 sm:mt-3">
-                        {plan.price} <span className="text-sm sm:text-base font-medium">/mês</span>
+                      <p className="text-xl sm:text-2xl md:text-3xl font-bold text-primary mt-2 sm:mt-3">
+                        <span {...(plan.isPopular ? { "data-agent-metric": true, "data-agent-say": "O que mais sai aqui" } : {})}>
+                          {plan.price}
+                        </span>{" "}
+                        <span className="text-sm sm:text-base font-medium">/mês</span>
                       </p>
                     )}
 
                     {/* Lista de funcionalidades */}
-                    <ul className="mt-4 sm:mt-6 space-y-2 sm:space-y-3 text-left">
+                    <ul data-agent-checks className="mt-4 sm:mt-6 space-y-2 sm:space-y-3 text-left">
                       {plan.features.map((feature, idx) => (
                         <li key={idx} className="flex items-start gap-2 text-gray-700 text-xs sm:text-sm">
-                          <Check className="text-green-500 flex-shrink-0 mt-0.5" size={isMobile ? 14 : 16} />
+                          <Check data-check className="text-green-500 flex-shrink-0 mt-0.5" size={isMobile ? 14 : 16} />
                           <span>{feature}</span>
                         </li>
                       ))}
@@ -242,12 +256,16 @@ const Pricing = () => {
                         className="w-full animated-button text-sm font-medium py-3 rounded-xl shadow-sm transition-all duration-300"
                       >
                         <a
-                          {...(plan.isPopular ? { "data-agent-cta": true, "data-agent-say": "15 dias pra testar sem compromisso" } : {})}
                           href="https://www.followop.com.br/pricing"
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-agent-paint
+                          {...(plan.isPopular
+                            ? { "data-agent-cta": true, "data-agent-say": "15 dias de teste no Growth" }
+                            : {})}
+                          data-track={`planos_${plan.id}_teste_gratis`}
                         >
-                          Teste grátis 15 dias
+                          Testar 15 dias grátis
                           <ArrowRight size={isMobile ? 14 : 16} />
                         </a>
                       </Button>
@@ -258,8 +276,8 @@ const Pricing = () => {
                         size={isMobile ? "default" : "lg"}
                         className="w-full text-xs sm:text-sm py-1.5 sm:py-2 border-gray-300 hover:bg-gray-50 text-gray-900 group"
                       >
-                        <a href="/scale-up">
-                          Conhecer Plano Enterprise
+                        <a href="/scale-up" data-track="planos_scale_up">
+                          Conhecer o Scale Up
                           <ArrowRight size={isMobile ? 14 : 16} className="ml-2 group-hover:translate-x-1 transition-transform" />
                         </a>
                       </Button>

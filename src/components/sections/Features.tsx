@@ -1,85 +1,182 @@
-import React from "react";
-import { Bot, Send, Map, Zap, Target, MessageSquare } from "lucide-react";
+import {
+  BarChart3,
+  Bot,
+  CalendarClock,
+  CreditCard,
+  FormInput,
+  KanbanSquare,
+  Megaphone,
+  Repeat,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
+import type { ReactNode } from "react";
 
-// Small presentational wrapper to keep icons consistent and visually light
-const IconWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#F0FBF4] flex items-center justify-center mb-2 sm:mb-3">
-    {children}
-  </div>
-);
+interface Feature {
+  icon: typeof Bot;
+  title: string;
+  text: string;
+  detail: ReactNode;
+  guide?: string;
+  wide?: boolean;
+}
 
-const Features = () => {
-  const features = [
-    {
-      icon: Send,
-      title: "O Caçador (The Hunter)",
-      description: "A IA escaneia sua base 24h por dia, identificando gatilhos e iniciando conversas com leads esquecidos. Prospecção reativa e ativa sem esforço humano.",
-      className: "col-span-2 md:col-span-2 bg-[#FAFAFA] min-h-[180px]"
-    },
-    {
-      icon: Target,
-      title: "Precisão Cirúrgica",
-      description: "Chega de disparos aleatórios. Abordagens baseadas em contexto real.",
-      className: "col-span-2 md:col-span-1 bg-[#FAFAFA]"
-    },
-    {
-      icon: MessageSquare,
-      title: "O Fechador (The Closer)",
-      description: "Mais que um bot. Uma IA que entende objeções, negocia condições e envia o link de pagamento no momento exato da conversão.",
-      className: "col-span-2 md:col-span-1 bg-white border-2 border-[#16B763]/10"
-    },
-    {
-      icon: Map,
-      title: "O Analista (The Analyst)",
-      description: "Gestão invisível do seu funil. Tenha a visão exata do ROI gerado por cada agente e onde sua máquina de vendas está escalando mais rápido.",
-      className: "col-span-2 md:col-span-2 bg-[#FAFAFA] min-h-[180px]"
-    }
-  ];
-
-  return (
-    <section id="features" data-stage="features" className="py-24 bg-white relative overflow-hidden animated-section">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16 blur-reveal" style={{ transitionDelay: "100ms" }}>
-          <span className="bg-[#16B763]/10 text-[#16B763] px-3 py-1 rounded-full text-xs font-medium tracking-wide border border-[#16B763]/20">
-            Inteligência de Elite
-          </span>
-          <h2 data-agent-type data-stage-trigger className="mt-6 text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
-            Sua nova equipe de vendas <br className="hidden sm:block" />
-            <span className="text-[#16B763]">dirigida por inteligência artificial.</span>
-          </h2>
-          <p className="mt-6 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed">
-            Esqueça as configurações complexas. Ative seus agentes e deixe que a <br className="hidden sm:block" /> tecnologia cuide de todo o processo, do "oi" ao fechamento.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-5xl mx-auto">
-          {features.map((feature, index) => (
-            <div
-              key={index}
-              data-agent-build
-              className={`blur-reveal rounded-[1.5rem] p-5 sm:p-6 md:p-8 border border-gray-100 bg-white hover:bg-gray-50/50 shadow-sm transition-all duration-500 transform hover:-translate-y-1 group relative overflow-hidden flex flex-col justify-center ${feature.className}`}
-              style={{ transitionDelay: `${200 + index * 100}ms` }}
-            >
-              <span className="absolute right-4 top-4 rounded-full border border-gray-100 bg-white/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-gray-400">
-                Agente 0{index + 1}
-              </span>
-              <div className="relative z-10">
-                <IconWrapper>
-                  <feature.icon className="w-5 h-5 text-primary" aria-hidden />
-                </IconWrapper>
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 tracking-tight">
-                  {feature.title}
-                </h3>
-                <p {...(index === 0 ? { "data-agent-read": true } : {})} className="text-gray-500 font-light leading-relaxed text-sm sm:text-base">
-                  {feature.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+const Pill = ({ children, tone = "gray" }: { children: ReactNode; tone?: "gray" | "green" | "amber" }) => {
+  const tones = {
+    gray: "bg-gray-50 text-gray-600 border-gray-100",
+    green: "bg-[#16B763]/10 text-[#0f8f4c] border-[#16B763]/20",
+    amber: "bg-amber-50 text-amber-700 border-amber-100",
+  };
+  return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ${tones[tone]}`}>{children}</span>;
 };
+
+const features: Feature[] = [
+  {
+    icon: Bot,
+    title: "Atendente de IA no WhatsApp",
+    text: "Você escreve o treinamento: quem é a empresa, o que vende, como responder e quando passar pra uma pessoa. Quando alguém do time assume a conversa, um cadeado pausa a IA só pra aquele lead.",
+    detail: (
+      <div className="flex flex-wrap gap-1.5">
+        <Pill tone="green">IA ativa</Pill>
+        <Pill>Pausar pra este lead</Pill>
+      </div>
+    ),
+    guide: "A IA responde com o treinamento que você escreve. Quando alguém do time quer assumir, é só pausar pra aquele lead.",
+    wide: true,
+  },
+  {
+    icon: Repeat,
+    title: "Follow-up automático",
+    text: "Sequências com o intervalo que você quiser entre uma mensagem e outra. Na API oficial, cada etapa é um template aprovado.",
+    detail: <Pill tone="green">Para quando o lead responde</Pill>,
+  },
+  {
+    icon: CreditCard,
+    title: "Eventos de pagamento",
+    text: "Cada número tem um webhook pra Hotmart, Kiwify, Eduzz e Stripe. Pra cada evento você escolhe a mensagem e o que acontece com as sequências do lead.",
+    detail: (
+      <div className="flex flex-wrap gap-1.5">
+        <Pill tone="amber">Pix gerado</Pill>
+        <Pill tone="amber">Carrinho abandonado</Pill>
+        <Pill tone="green">Compra aprovada</Pill>
+      </div>
+    ),
+  },
+  {
+    icon: KanbanSquare,
+    title: "CRM com quadros e bowtie",
+    text: "Kanban por etapa, quadros de pós-venda e reativação, e o bowtie mostrando a conta inteira, da atração até a expansão do cliente.",
+    detail: (
+      <div className="flex h-7 items-end gap-1">
+        {[100, 78, 56, 34, 22, 34, 52, 70].map((h, i) => (
+          <span key={i} className={`w-full rounded-sm ${i === 4 ? "bg-[#16B763]" : "bg-[#16B763]/25"}`} style={{ height: `${h}%` }} />
+        ))}
+      </div>
+    ),
+  },
+  {
+    icon: UserRound,
+    title: "Card do lead",
+    text: "Mensagens, reuniões, notas e tarefas numa linha do tempo só. A IA do card reescreve observações e oportunidades a partir do histórico.",
+    detail: <Pill>Linha do tempo completa</Pill>,
+  },
+  {
+    icon: UsersRound,
+    title: "Grupos com lembretes",
+    text: "Boas-vindas no privado e lembrete de cada evento da semana, antes e depois do horário, pra cada pessoa que entra no grupo.",
+    detail: (
+      <div className="flex flex-wrap gap-1.5">
+        <Pill>1 dia antes</Pill>
+        <Pill>2 h antes</Pill>
+        <Pill tone="green">Ao vivo agora</Pill>
+      </div>
+    ),
+    guide: "Pra quem faz live toda semana, esse lembrete no privado ajuda bastante a encher a sala.",
+  },
+  {
+    icon: BarChart3,
+    title: "API oficial com métricas",
+    text: "Templates com cabeçalho, variáveis e botões, validados antes de ir pra aprovação. Depois você vê enviados, entregues, lidos e cliques por botão.",
+    detail: (
+      <div className="grid grid-cols-3 gap-1.5 text-center">
+        {[
+          ["98,6%", "entregues"],
+          ["81%", "lidos"],
+          ["23%", "cliques"],
+        ].map(([v, l]) => (
+          <div key={l} className="rounded-lg bg-gray-50 py-1.5">
+            <p className="text-xs font-semibold text-gray-800">{v}</p>
+            <p className="text-[10px] text-gray-500">{l}</p>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    icon: Megaphone,
+    title: "Disparo em massa",
+    text: "Campanha pra uma lista de contatos, com variações de texto e intervalo entre os envios, ou com template aprovado na API oficial.",
+    detail: (
+      <div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-full w-[72%] rounded-full bg-[#16B763]" />
+        </div>
+        <p className="mt-1.5 text-[11px] text-gray-500">864 de 1.200 enviados</p>
+      </div>
+    ),
+  },
+  {
+    icon: CalendarClock,
+    title: "Reuniões no Meet com IA",
+    text: "Agenda pelo card do lead, com convite e link do Meet. A transcrição cai no card certo e a IA resume e analisa a conversa.",
+    detail: <Pill>Resumo e análise por SPIN ou BANT</Pill>,
+    wide: true,
+  },
+  {
+    icon: FormInput,
+    title: "Formulário de captura",
+    text: "Um popup de nome, e-mail e telefone que vai em qualquer página. Quem preenche vira lead, entra na sequência e segue pro checkout.",
+    detail: <Pill tone="green">Checkout já preenchido</Pill>,
+  },
+];
+
+const Features = () => (
+  <section id="features" className="relative bg-white">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-2xl text-center">
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:text-sm">Funcionalidades</span>
+        <h2 data-agent-type className="mt-5 text-3xl font-semibold leading-[1.1] tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+          Tudo que a sua venda no WhatsApp precisa
+        </h2>
+        <p className="mt-4 text-base font-light leading-relaxed text-gray-500 sm:text-lg">
+          Cada parte funciona sozinha. O bom mesmo é quando elas conversam entre si, e aqui elas conversam.
+        </p>
+      </div>
+
+      <div className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {features.map((f) => (
+          <article
+            key={f.title}
+            data-agent-build
+            {...(f.guide ? { "data-guide": f.guide, "data-guide-mode": "point" } : {})}
+            className={`flex flex-col rounded-3xl border border-gray-100 bg-[#FCFCFC] p-5 sm:p-6 ${f.wide ? "lg:col-span-2" : ""}`}
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F0FBF4]">
+              <f.icon className="h-5 w-5 text-[#16B763]" aria-hidden />
+            </span>
+            <h3 className="mt-4 text-lg font-semibold tracking-tight text-gray-900">{f.title}</h3>
+            <p className="mt-2 flex-1 text-sm font-light leading-relaxed text-gray-500">{f.text}</p>
+            <div className="mt-4">{f.detail}</div>
+          </article>
+        ))}
+      </div>
+
+      <p className="mx-auto mt-8 max-w-3xl text-center text-sm font-light leading-relaxed text-gray-500">
+        E ainda tem gatilhos por palavra-chave, respostas prontas no Inbox, equipe com histórico de atividade e
+        MCP pra operar tudo com um agente de IA, como o Claude ou o n8n.
+      </p>
+    </div>
+  </section>
+);
 
 export default Features;

@@ -35,7 +35,7 @@ const Partners = () => {
   ];
 
   return (
-    <section id="partners" className="bg-white relative overflow-hidden animated-section">
+    <section id="partners" className="bg-white relative overflow-hidden animated-section !py-16 sm:!py-20">
       {/* Background patterns */}
       <div className="absolute inset-0 opacity-5 bg-grid-pattern"></div>
 
@@ -45,14 +45,14 @@ const Partners = () => {
             }`}
           style={{ transitionDelay: "100ms" }}
         >
-          <span className="bg-primary/10 text-primary px-3 py-1 mt-4 sm:px-4 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium animate-pulse">
+          <span className="bg-primary/10 text-primary px-3 py-1 mt-4 sm:px-4 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium">
             Parceiros
           </span>
-          <h2 className="mt-4 sm:mt-6 text-2xl sm:text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
-            Empresas Parceiras
+          <h2 data-agent-type className="mt-4 sm:mt-6 text-2xl sm:text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight leading-[1.1]">
+            Quem caminha com a followop
           </h2>
           <p className="mt-2 sm:mt-4 text-xs sm:text-sm md:text-base text-gray-500 max-w-2xl mx-auto font-light">
-            Confiam e impulsionam nossa tecnologia
+            Empresas e instituições que confiam e impulsionam a nossa tecnologia.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ const Partners = () => {
                   <img
                     src={partner.logo}
                     alt={`${partner.name} logo`}
-                    className={`${partner.customClass || "h-8 sm:h-10 md:h-12"} w-auto transition-all filter grayscale opacity-60 hover:opacity-100 hover:grayscale-0 "brightness-75 hover:brightness-100" : ""} ${partner.invertLogo ? "invert hover:grayscale" : ""}`}
+                    className={`${partner.customClass || "h-8 sm:h-10 md:h-12"} w-auto transition-all filter grayscale opacity-60 hover:opacity-100 hover:grayscale-0 ${partner.invertLogo ? "invert hover:grayscale" : ""}`}
                   />
                 </div>
               ))}

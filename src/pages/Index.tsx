@@ -1,24 +1,28 @@
-
 import { useEffect } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
+import Integrations from "@/components/sections/Integrations";
+import HowItWorks from "@/components/sections/HowItWorks";
 import Features from "@/components/sections/Features";
-import Benefits from "@/components/sections/Benefits";
-import Pricing from "@/components/sections/Pricing";
-import Partners from "@/components/sections/Partners";
-import AffiliateCTA from "@/components/sections/AffiliateCTA";
-import Testimonials from "@/components/sections/Testimonials";
-import IntegrationPartners from "@/components/sections/IntegrationPartners";
-import ClosingCtaSection from "@/components/sections/ClosingCtaSection";
+import ResultsPanel from "@/components/sections/ResultsPanel";
 import Comparison from "@/components/sections/Comparison";
+import TestimonialsGrid from "@/components/sections/TestimonialsGrid";
+import Security from "@/components/sections/Security";
+import Partners from "@/components/sections/Partners";
+import Pricing from "@/components/sections/Pricing";
+import Faq from "@/components/sections/Faq";
+import ClosingCtaSection from "@/components/sections/ClosingCtaSection";
+import AffiliateCTA from "@/components/sections/AffiliateCTA";
 import CursorAgents from "@/components/agents/CursorAgents";
-// import LeadForm from "@/components/sections/LeadForm";
 import WistiaScriptLoader from "@/components/utils/WistiaScriptLoader";
 import { Toaster } from "@/components/ui/toaster";
+import { useClickButtonTracking } from "@/utils/trackClick";
 
 const Index = () => {
+  useClickButtonTracking();
+
   useEffect(() => {
     // Handle hash scrolling on mount
     const hash = window.location.hash;
@@ -128,26 +132,31 @@ const Index = () => {
         <WistiaScriptLoader />
 
         <main>
-          {/* 1. promessa + demo dos agentes (a Nina escreve o título, o Téo encaixa os blocos) */}
+          {/* promessa, CTA e a plataforma por dentro */}
           <Hero />
-          {/* 2. prova social rápida */}
-          <Partners />
-          {/* 3. o problema: manual x followop (o Max circula o custo por hora) */}
-          <Comparison />
-          {/* 4. como funciona: os agentes */}
+          {/* com o que conecta */}
+          <Integrations />
+          {/* mecanismo: os três momentos da venda */}
+          <HowItWorks />
+          {/* o que a plataforma faz */}
           <Features />
-          {/* 5. resultado (o Max circula o 500%) */}
-          <Benefits />
-          {/* 6. encaixa no que o cliente já usa */}
-          <IntegrationPartners />
-          {/* 7. oferta (o Caio aponta o plano Growth) */}
+          {/* resultado visível (conta de exemplo) */}
+          <ResultsPanel />
+          {/* antes e depois */}
+          <Comparison />
+          {/* prova */}
+          <TestimonialsGrid />
+          {/* segurança e parceiros, antes do preço */}
+          <Security />
+          <Partners />
+          {/* oferta */}
           <Pricing />
-          {/* 8. depoimentos */}
-          <Testimonials />
-          {/* 9. indicação */}
-          <AffiliateCTA />
-          {/* 10. fechamento (o Caio clica e a equipe se junta no botão) */}
+          {/* objeções */}
+          <Faq />
+          {/* fechamento */}
           <ClosingCtaSection />
+          {/* indicação, depois da decisão */}
+          <AffiliateCTA />
         </main>
 
         <Footer />
