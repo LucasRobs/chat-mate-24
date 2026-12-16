@@ -395,7 +395,7 @@ const LeadForm = () => {
                   <input type="hidden" name="popup_opening_time" value="1" />
                   <button
                     type="submit"
-                    aria-label="Quero testar grátis por 15 dias"
+                    aria-label="Quero testar grátis por 1 dia"
                     className="lead-submit"
                     style={{
                       display: "block",
@@ -417,7 +417,7 @@ const LeadForm = () => {
                       border: "1px solid transparent",
                     }}
                   >
-                    Quero testar grátis por 15 dias!
+                    Quero testar grátis por 1 dia!
                   </button>
                   <style
                     dangerouslySetInnerHTML={{

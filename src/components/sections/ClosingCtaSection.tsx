@@ -17,7 +17,7 @@ const ClosingCtaSection = () => (
         <span className="text-[#16B763]">no seu WhatsApp?</span>
       </h2>
       <p className="mx-auto mt-5 max-w-xl text-base font-light text-gray-500 sm:text-lg">
-        São 15 dias pra testar com os seus leads de verdade. Sem fidelidade, e a cobrança só começa depois do teste.
+        É 1 dia pra testar com os seus leads de verdade. Sem fidelidade, e a cobrança só começa depois do teste.
       </p>
 
       <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
@@ -31,7 +31,7 @@ const ClosingCtaSection = () => (
             data-agent-say="Tá tudo pronto. É só clicar"
             data-track="final_teste_gratis"
           >
-            Testar 15 dias grátis
+            Testar 1 dia grátis
             <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D2D4A] p-1 text-white">
               <ArrowRight size={12} />
             </span>

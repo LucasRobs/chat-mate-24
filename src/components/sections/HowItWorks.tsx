@@ -142,10 +142,10 @@ const HowItWorks = () => (
             rel="noopener noreferrer"
             data-agent-paint
             data-agent-cta
-            data-agent-say="Dá pra ver isso funcionando na sua conta, 15 dias sem pagar"
+            data-agent-say="Dá pra ver isso funcionando na sua conta, 1 dia sem pagar"
             data-track="como_funciona_teste_gratis"
           >
-            Testar 15 dias grátis
+            Testar 1 dia grátis
             <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D2D4A] p-1 text-white">
               <ArrowRight size={12} />
             </span>

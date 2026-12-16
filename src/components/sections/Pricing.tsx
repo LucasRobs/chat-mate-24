@@ -93,7 +93,7 @@ const Pricing = () => {
             <span className="text-[#16B763]">tamanho da sua operação</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto font-light">
-            Todo plano tem 15 dias de teste e nenhum tem fidelidade. O que muda é quantos números você conecta e o
+            Todo plano tem 1 dia de teste grátis e nenhum tem fidelidade. O que muda é quantos números você conecta e o
             volume de mensagens e atendimentos do mês.
           </p>
         </div>
@@ -174,10 +174,10 @@ const Pricing = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             data-agent-cta
-                            {...(plan.isPopular ? { "data-agent-say": "15 dias de teste no Growth" } : {})}
+                            {...(plan.isPopular ? { "data-agent-say": "1 dia de teste no Growth" } : {})}
                             data-track={`planos_${plan.id}_teste_gratis`}
                           >
-                            Testar 15 dias grátis
+                            Testar 1 dia grátis
                             <ArrowRight size={14} />
                           </a>
                         </Button>
@@ -261,11 +261,11 @@ const Pricing = () => {
                           rel="noopener noreferrer"
                           data-agent-paint
                           {...(plan.isPopular
-                            ? { "data-agent-cta": true, "data-agent-say": "15 dias de teste no Growth" }
+                            ? { "data-agent-cta": true, "data-agent-say": "1 dia de teste no Growth" }
                             : {})}
                           data-track={`planos_${plan.id}_teste_gratis`}
                         >
-                          Testar 15 dias grátis
+                          Testar 1 dia grátis
                           <ArrowRight size={isMobile ? 14 : 16} />
                         </a>
                       </Button>

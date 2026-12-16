@@ -150,7 +150,7 @@ const ResultsPanel = () => (
             data-agent-say="Esse painel pode ser o da sua empresa"
             data-track="painel_teste_gratis"
           >
-            Testar 15 dias grátis
+            Testar 1 dia grátis
             <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D2D4A] p-1 text-white">
               <ArrowRight size={12} />
             </span>
