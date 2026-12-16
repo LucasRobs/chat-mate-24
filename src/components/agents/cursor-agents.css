@@ -160,9 +160,20 @@
 .agent-mark-bg.is-active {
   background: #fde68a;
 }
+/* na headline o amarelo é mais clarinho */
+h1 > .agent-mark-bg {
+  background: #fef9c3;
+}
+h1 > .agent-mark-bg.is-active {
+  background: #fef08a;
+}
 /* e a letra marcada fica preta, pro contraste preto no amarelo */
 ::highlight(agent-ink) {
   color: #111827;
+}
+/* menos o trecho em verde, que continua verde */
+[data-ink="keep"]::highlight(agent-ink) {
+  color: #0f9a55;
 }
 
 /* ---------------- comentários da Lia ---------------- */

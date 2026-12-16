@@ -39,7 +39,7 @@ const Hero = () => (
           data-guide="Oi! Eu sou a Lia. Enquanto o pessoal monta a página, eu vou te mostrando a followop. Pode rolar no seu ritmo."
           className="text-[2rem] font-semibold leading-[1.1] tracking-tight text-gray-900 [text-wrap:balance] sm:text-[2.75rem] md:text-[3.25rem]"
         >
-          Nenhum lead fica sem resposta no seu WhatsApp, <span className="text-[#16B763]">nem de madrugada, nem depois que ele some.</span>
+          Nenhum lead fica sem resposta no seu WhatsApp, <span data-ink="keep" className="text-[#16B763]">nem de madrugada, nem depois que ele some.</span>
         </h1>
 
         <p className="mt-5 text-lg font-medium text-gray-700 sm:text-xl">
