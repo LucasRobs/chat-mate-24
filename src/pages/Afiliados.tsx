@@ -6,6 +6,9 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { motion, Variants } from "framer-motion";
 
+/** Sistema (onde o cadastro de afiliado é concluído). */
+const APP_URL = (import.meta.env.VITE_APP_URL as string | undefined) || "https://www.followop.com.br";
+
 const Afiliados = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -109,10 +112,13 @@ const Afiliados = () => {
 
     try {
       const rawQuery = window.location.search ? window.location.search.slice(1) : "";
-      const redirectUrl = "?";
-      
-      const extraParams = `&name=${encodeURIComponent(formData.name)}&email=${encodeURIComponent(formData.email)}&phone=${encodeURIComponent(formData.phone)}&phonenumber=${encodeURIComponent(formData.phone)}`;
-      const finalRedirectUrl = redirectUrl + extraParams + (rawQuery ? (redirectUrl.includes("?") ? "&" : "?") + rawQuery : "");
+      // o cadastro de verdade é no sistema (/afiliados/cadastro): ele cria a conta, cadastra onde
+      // recebe (Stripe ou PIX) e já sai com o link e os materiais. Vai preenchido com o que digitou.
+      const cadastro = new URL("/afiliados/cadastro", APP_URL);
+      cadastro.searchParams.set("name", formData.name);
+      cadastro.searchParams.set("email", formData.email);
+      cadastro.searchParams.set("phone", formData.phone);
+      const finalRedirectUrl = cadastro.toString();
 
       const payload = {
         event: "approved",
@@ -123,7 +129,7 @@ const Afiliados = () => {
         phone: formData.phone,
         name: formData.name,
         email: formData.email,
-        popup_opening_text: "Oi, {name}!\nRecebemos seu cadastro no Programa de Afiliados da Followop ✅\n\nEm até 1 dia útil você vai receber, no seu WhatsApp informado, seu link de afiliado e materiais de divulgação.\n\nEnquanto isso, qualquer dúvida é só responder por aqui ou chamar a gente no suporte.\n\nObrigado por confiar na Followop e querer crescer com a gente! 🚀",
+        popup_opening_text: "Oi, {name}!\nRecebemos seu interesse no Programa de Afiliados da Followop ✅\n\nPra concluir, termine o cadastro no link que abriu na tela (ou acesse " + finalRedirectUrl + "): você escolhe o código do seu link, informa onde recebe e já sai com os materiais de divulgação.\n\nQualquer dúvida é só responder por aqui.",
         popup_opening_time: "3"
       };
 
@@ -137,7 +143,7 @@ const Afiliados = () => {
       console.log("✅ Resposta do servidor:", text);
       
       // Show success toast
-      toast.success("Cadastro enviado com sucesso! Em até 1 dia útil você receberá seu link de afiliado.", {
+      toast.success("Quase lá! Agora é só concluir o cadastro: escolher seu código e informar onde recebe.", {
         duration: 5000,
         position: "top-right"
       });
@@ -145,20 +151,24 @@ const Afiliados = () => {
       // Delay redirect to show toast
       setTimeout(() => {
         window.location.href = finalRedirectUrl;
-      }, 2000);
+      }, 1500);
     } catch (err) {
       console.error("❌ Erro ao enviar:", err);
       
       // Show error toast
-      toast.error("Ocorreu um erro ao enviar seu cadastro. Tente novamente.", {
+      toast.error("O aviso não saiu, mas tudo bem: vamos direto pro cadastro.", {
         duration: 5000,
         position: "top-right"
       });
       
-      // Still redirect on error as per original logic after showing toast
+      // o aviso interno falhou, mas o cadastro é no sistema: segue pra lá do mesmo jeito
       setTimeout(() => {
-        window.location.href = "?";
-      }, 2000);
+        const cadastro = new URL("/afiliados/cadastro", APP_URL);
+        cadastro.searchParams.set("name", formData.name);
+        cadastro.searchParams.set("email", formData.email);
+        cadastro.searchParams.set("phone", formData.phone);
+        window.location.href = cadastro.toString();
+      }, 1500);
     } finally {
       setIsSubmitting(false);
     }
