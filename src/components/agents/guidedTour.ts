@@ -114,10 +114,7 @@ export class AskCard {
 
   /** espera a resposta; sem resposta em `ms`, segue sozinha */
   async ask(ms: number, s: Signal): Promise<"yes" | "wait" | "timeout"> {
-    if (this.early) {
-      this.root.classList.add("is-answered");
-      return this.early;
-    }
+    if (this.early) return this.early;
     this.root.classList.add("is-asking");
     this.bar.style.transitionDuration = `${ms}ms`;
     requestAnimationFrame(() => requestAnimationFrame(() => this.bar.classList.add("is-running")));
@@ -125,7 +122,6 @@ export class AskCard {
       const t0 = performance.now();
       const done = (v: "yes" | "wait" | "timeout") => {
         this.answer = null;
-        this.root.classList.add("is-answered");
         resolve(v);
       };
       this.answer = done;

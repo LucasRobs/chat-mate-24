@@ -1,9 +1,9 @@
 /**
- * A equipe que monta a página na frente do visitante.
+ * A equipe que monta a página na frente do visitante: três cursores que trabalham juntos e conversam.
  *
- * Lia é a guia: nunca estaciona, passeia pelos textos e deixa comentários (estilo Google Docs)
- * pra quem está lendo. Os outros cinco constroem cada seção. Sem obra pra fazer, rodeiam a CTA que estiver
- * na tela apontando pra ela; sem CTA na tela, estacionam no canto e esperam.
+ * Lia é a guia: passeia pelos textos e deixa comentários (estilo Google Docs) pra quem está lendo.
+ * Téo desenha: blocos, gráficos, botões. Nina escreve: títulos, números, listas.
+ * Sem obra pra fazer, os dois rodeiam a CTA que estiver na tela; sem CTA na tela, estacionam no canto.
  */
 export type TaskKind = "type" | "build" | "fill" | "bars" | "paint" | "metric" | "checks";
 
@@ -29,46 +29,49 @@ export const GUIDE: AgentDef = {
 
 export const BUILDERS: AgentDef[] = [
   {
-    id: "nina",
-    name: "Nina",
-    role: "redatora",
-    color: "#8B5CF6",
-    kinds: ["type"],
-    quips: ["Deixa que eu escrevo esse", "Título saindo", "Essa frase é minha"],
-  },
-  {
     id: "teo",
     name: "Téo",
-    role: "designer",
+    role: "desenha",
     color: "#3B82F6",
-    kinds: ["build"],
-    quips: ["Alinhando aqui", "Esse bloco vai pra cá", "Encaixou"],
+    kinds: ["build", "bars", "paint", "metric"],
+    quips: ["Desenhando esse aqui", "Esse bloco vai pra cá", "Encaixou"],
   },
   {
-    id: "max",
-    name: "Max",
-    role: "analista",
-    color: "#EC4899",
-    kinds: ["fill", "bars", "metric"],
-    quips: ["Números conferidos", "Deixa que eu atualizo isso"],
-  },
-  {
-    id: "caio",
-    name: "Caio",
-    role: "vendas",
-    color: "#16B763",
-    kinds: ["paint"],
-    quips: ["Botão ligado", "Esse botão eu deixo pronto"],
-  },
-  {
-    id: "bia",
-    name: "Bia",
-    role: "revisora",
-    color: "#0EA5E9",
-    kinds: ["checks"],
-    quips: ["Conferindo item por item", "Tudo certo por aqui"],
+    id: "nina",
+    name: "Nina",
+    role: "escreve",
+    color: "#8B5CF6",
+    kinds: ["type", "fill", "checks"],
+    quips: ["Deixa que eu escrevo", "Título saindo", "Conferindo os números"],
   },
 ];
 
-/** quem ajuda em quê quando não tem trabalho próprio */
-export const HELP_KINDS: TaskKind[] = ["build"];
+/** o que um ajuda o outro a fazer quando não tem trabalho próprio (texto é só da Nina) */
+export const HELP_KINDS: TaskKind[] = ["build", "fill", "checks", "bars"];
+
+/** conversas da equipe: cada par é fala e resposta */
+export const TALK = {
+  start: [
+    ["Começando pelo topo", "A headline é minha"],
+    ["Bora, Nina. Eu desenho, você escreve", "Fechado"],
+  ],
+  handoff: [
+    ["Nina, o bloco tá desenhado. O texto é seu", "Deixa comigo"],
+    ["Pronto, Nina, pode escrever", "Já vou"],
+    ["Caixa no lugar, Nina", "Escrevendo"],
+  ],
+  titleDone: [
+    ["Título no ar, Téo", "Valeu, tô fechando os blocos"],
+    ["Escrevi o título, Téo", "Boa, os cards vêm agora"],
+  ],
+  ctaReply: ["Isso aí", "Tá prontinho", "Agora é com você"],
+  idle: [
+    ["Tudo montado por aqui", "Agora é com a Lia"],
+    ["Ficou bonito esse pedaço", "Ficou. A Lia explica o resto"],
+  ],
+  advance: [
+    ["Bora pra próxima, gente", "Já tô lá"],
+    ["Próxima parte, Téo", "Desenhando"],
+    ["Nina, vamos descer", "Vamos"],
+  ],
+} as const;

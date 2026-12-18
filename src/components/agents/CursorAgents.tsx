@@ -3,13 +3,13 @@
  *
  * Marcações que os componentes usam (atributos no JSX):
  *   data-agent-type         título que a Nina digita
- *   data-agent-build        bloco que alguém desenha na hora, do canto ao canto (Téo, com ajuda)
- *   data-agent-fill         container com números [data-fill] que o Max faz subir
- *   data-agent-bars         gráfico cujas barras (filhos diretos) o Max levanta
- *   data-agent-paint        botão que chega em rascunho e o Caio liga
- *   data-agent-metric       número que o Max circula (data-agent-say = o que ele fala)
- *   data-agent-checks       lista cujos ícones [data-check] a Bia confere um por um
- *   data-agent-cta          CTA que a equipe rodeia quando não tem obra (data-agent-say = fala do Caio)
+ *   data-agent-build        bloco que o Téo desenha na hora, do canto ao canto (a Nina ajuda)
+ *   data-agent-fill         container com números [data-fill] que a Nina faz subir
+ *   data-agent-bars         gráfico cujas barras (filhos diretos) o Téo levanta
+ *   data-agent-paint        botão que chega em rascunho e o Téo liga
+ *   data-agent-metric       número que o Téo circula (data-agent-say = o que ele fala)
+ *   data-agent-checks       lista cujos ícones [data-check] a Nina confere um por um
+ *   data-agent-cta          CTA que a equipe rodeia quando não tem obra (data-agent-say = fala do Téo)
  *   data-guide="..."        comentário que a Lia deixa, estilo Google Docs (data-guide-mode="point" pra blocos)
  *
  * Estado visual pendente vai em atributo (data-agent-pending), nunca em className, porque
@@ -17,7 +17,7 @@
  */
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { AskCard, TourPill, centerOn, scrollToY, typeAsk, type TourState } from "./guidedTour";
-import { BUILDERS, GUIDE, HELP_KINDS, type AgentDef, type TaskKind } from "./agents";
+import { BUILDERS, GUIDE, HELP_KINDS, TALK, type AgentDef, type TaskKind } from "./agents";
 import {
   Cancelled,
   PACE,
@@ -272,14 +272,50 @@ export default function CursorAgents() {
       return best;
     };
 
-    let lastQuip = 0;
-    const maybeQuip = (c: Cursor) => {
+    // ---------------- conversa da equipe ----------------
+    const teo = crew.find((c) => c.def.id === "teo")!;
+    const nina = crew.find((c) => c.def.id === "nina")!;
+    const any = <T,>(arr: readonly T[]) => arr[Math.floor(Math.random() * arr.length)];
+    let talking = false;
+    let lastTalk = -1e9;
+    const talkTimers: number[] = [];
+    /** uma fala e a resposta, com intervalo entre as conversas pra não poluir a tela */
+    const talk = (lines: [Cursor, string][], opts: { force?: boolean; gap?: number } = {}) => {
       const now = performance.now();
-      if (now - lastQuip < 9000 || lia.speaking || !c.def.quips.length) return;
-      if (Math.random() < 0.55) return;
-      lastQuip = now;
-      c.say(c.def.quips[Math.floor(Math.random() * c.def.quips.length)], 1700);
+      if (talking || (!opts.force && now - lastTalk < (opts.gap ?? 11000))) return false;
+      talking = true;
+      lastTalk = now;
+      let at = 0;
+      lines.forEach(([c, text]) => {
+        const ms = 1300 + text.length * 38;
+        talkTimers.push(window.setTimeout(() => alive && c.say(text, ms), at));
+        at += ms * 0.75 + 200;
+      });
+      talkTimers.push(
+        window.setTimeout(() => {
+          talking = false;
+          lastTalk = performance.now();
+        }, at),
+      );
+      return true;
     };
+    const pair = (a: Cursor, b: Cursor, lines: readonly (readonly [string, string])[], opts?: { force?: boolean; gap?: number }) => {
+      const [x, y] = any(lines);
+      return talk(
+        [
+          [a, x],
+          [b, y],
+        ],
+        opts,
+      );
+    };
+    const maybeQuip = (c: Cursor) => {
+      if (Math.random() < 0.6 || !c.def.quips.length) return;
+      talk([[c, any(c.def.quips)]], { gap: 14000 });
+    };
+    // primeiro a dupla combina o trabalho; os comentários soltos vêm depois
+    lastTalk = performance.now();
+    talkTimers.push(window.setTimeout(() => alive && pair(teo, nina, TALK.start, { force: true }), 700));
 
     const run = async (c: Cursor, t: Task, s: Signal) => {
       switch (t.kind) {
@@ -338,6 +374,12 @@ export default function CursorAgents() {
           c.busy = false;
           c.anchor = null;
           c.setMode("arrow");
+        }
+        // passa a vez: o Téo desenhou um bloco com texto dentro, a Nina escreve
+        if (c === teo && t.kind === "build" && t.el.querySelector('[data-agent-pending="type"]')) {
+          pair(teo, nina, TALK.handoff, { gap: 9000 });
+        } else if (c === nina && t.kind === "type" && /^H[12]$/.test(t.el.tagName) && teo.busy) {
+          pair(nina, teo, TALK.titleDone, { gap: 9000 });
         }
       }
     };
@@ -544,6 +586,7 @@ export default function CursorAgents() {
           tourStarted = true;
           setTour("paused");
           card.root.classList.remove("is-asking");
+          card.root.classList.add("is-answered");
           card.text.nodeValue = "Combinado, te espero. Quando quiser, é só clicar em Continuar com a Lia.";
           await sleep(3200, s);
         } else {
@@ -616,6 +659,7 @@ export default function CursorAgents() {
         lia.goalSpeed = 2.2;
         lia.busy = false;
         lia.goal = { x: Math.max(24, vw() * 0.08), y: vh() * 0.55 };
+        if (Math.random() < 0.35) pair(lia, Math.random() < 0.5 ? nina : teo, TALK.advance, { gap: 16000 });
         await scrollToY(to, s);
         lookedHere = false;
         await sleep(450 * PACE, s);
@@ -710,6 +754,8 @@ export default function CursorAgents() {
     // ---------------- órbita na CTA e estacionamento ----------------
     let cta: HTMLElement | null = null;
     let lastCta: HTMLElement | null = null;
+    let ctaSince = 0;
+    let idleTalked = 0;
     const saidCta = new WeakSet<Element>();
     let phase = 0;
     let lastScan = 0;
@@ -810,6 +856,14 @@ export default function CursorAgents() {
         const r = cta.getBoundingClientRect();
         const perim = Math.PI * (r.width + r.height + 60);
         phase = (phase + (dt * 52) / perim) % 1;
+        // os dois rodando a CTA há um tempo: trocam uma ideia (poucas vezes por visita)
+        if (idle.length === crew.length && ctaSince && now - ctaSince > 9000 && idleTalked < 2 && !lia.busy) {
+          const [x, y] = Math.random() < 0.5 ? [teo, nina] : [nina, teo];
+          if (pair(x, y, TALK.idle, { gap: 15000 })) {
+            idleTalked++;
+            ctaSince = now;
+          }
+        }
         idle.forEach((c, i) => {
           const p = orbitPoint(r, phase + i / idle.length);
           c.parked = false;
@@ -823,11 +877,17 @@ export default function CursorAgents() {
         });
         if (cta !== lastCta) {
           lastCta = cta;
-          const caio = crew.find((c) => c.def.id === "caio");
-          if (caio && !caio.busy && !saidCta.has(cta) && cta.dataset.agentSay) {
+          if (!teo.busy && !saidCta.has(cta) && cta.dataset.agentSay) {
             saidCta.add(cta);
-            caio.say(cta.dataset.agentSay, 3000);
+            talk(
+              [
+                [teo, cta.dataset.agentSay],
+                [nina, any(TALK.ctaReply)],
+              ],
+              { gap: 6000 },
+            );
           }
+          ctaSince = now;
         }
       } else {
         lastCta = null;
@@ -896,6 +956,7 @@ export default function CursorAgents() {
       document.removeEventListener("click", takeOver, { capture: true });
       document.removeEventListener("visibilitychange", onVisibility);
       INPUTS.forEach((t) => window.removeEventListener(t, userMoves, { capture: true }));
+      talkTimers.forEach((id) => window.clearTimeout(id));
       if (liaSignal) liaSignal.cancelled = true;
       if (askSignal) askSignal.cancelled = true;
       if (tourSignal) tourSignal.cancelled = true;

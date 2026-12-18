@@ -607,7 +607,7 @@ export const zeroFill = (f: FillItem) => {
   f.node.nodeValue = `${f.prefix}${fmt(0, f.decimals)}${f.suffix}`;
 };
 
-/** Max faz os números subirem */
+/** Nina faz os números subirem */
 export async function fillNumbers(c: Cursor, el: HTMLElement, items: FillItem[], s: Signal) {
   if (!items.length) return;
   const firstEl = items[0].node.parentElement ?? el;
@@ -631,7 +631,7 @@ export async function fillNumbers(c: Cursor, el: HTMLElement, items: FillItem[],
   await sleep(200, s);
 }
 
-/** Max levanta as barras do gráfico passando o cursor pela base */
+/** Téo levanta as barras do gráfico passando o cursor pela base */
 export async function raiseBars(c: Cursor, el: HTMLElement, release: () => void, s: Signal) {
   const r0 = el.getBoundingClientRect();
   await c.moveTo({ el, dx: 6, dy: r0.height - 6 }, 650, s);
@@ -646,7 +646,7 @@ export async function raiseBars(c: Cursor, el: HTMLElement, release: () => void,
   await sleep(250, s);
 }
 
-/** Caio liga o botão: clica e ele ganha cor */
+/** Téo liga o botão: clica e ele ganha cor */
 export async function paintButton(c: Cursor, el: HTMLElement, release: () => void, s: Signal) {
   const r = el.getBoundingClientRect();
   const at = { dx: r.width * 0.68, dy: r.height * 0.62 };
@@ -661,7 +661,7 @@ export async function paintButton(c: Cursor, el: HTMLElement, release: () => voi
   await sleep(500, s);
 }
 
-/** Max circula um número à mão e comenta */
+/** Téo circula um número à mão e comenta */
 export async function circleMetric(c: Cursor, el: HTMLElement, overlay: Overlay, s: Signal, color: string, say?: string) {
   const pad = 9;
   const r = el.getBoundingClientRect();
@@ -716,7 +716,7 @@ export async function circleMetric(c: Cursor, el: HTMLElement, overlay: Overlay,
   }
 }
 
-/** Bia confere a lista: passa em cada item e o check aparece */
+/** Nina confere a lista: passa em cada item e o check aparece */
 export async function tickChecks(c: Cursor, el: HTMLElement, s: Signal) {
   const icons = Array.from(el.querySelectorAll<SVGElement | HTMLElement>("[data-check]")).filter(
     (i) => i.getBoundingClientRect().height > 0,
