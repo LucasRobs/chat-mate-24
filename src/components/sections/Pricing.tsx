@@ -93,7 +93,7 @@ const Pricing = () => {
             <span className="text-[#16B763]">tamanho da sua operação</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto font-light">
-            Todo plano tem 1 dia de teste grátis e nenhum tem fidelidade. O que muda é quantos números você conecta e o
+            Todo plano tem 7 dias de teste grátis e nenhum tem fidelidade. O que muda é quantos números você conecta e o
             volume de mensagens e atendimentos do mês.
           </p>
         </div>

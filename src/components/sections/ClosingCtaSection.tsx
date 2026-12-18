@@ -17,7 +17,7 @@ const ClosingCtaSection = () => (
         <span className="text-[#16B763]">no seu WhatsApp?</span>
       </h2>
       <p className="mx-auto mt-5 max-w-xl text-base font-light text-gray-500 sm:text-lg">
-        É 1 dia pra testar com os seus leads de verdade. Sem fidelidade, e a cobrança só começa depois do teste.
+        São 7 dias pra testar com os seus leads de verdade. Sem fidelidade, e a cobrança só começa depois do teste.
       </p>
 
       <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">

@@ -22,8 +22,8 @@ const faqs = [
     a: "Funciona. Cada número tem um webhook pra colar no gateway. Pra cada evento (compra aprovada, carrinho abandonado, pix ou boleto gerado, compra recusada) você escolhe a mensagem e o que acontece com as sequências do lead. Outros sistemas que mandam webhook também conectam.",
   },
   {
-    q: "Como funciona o teste de 1 dia?",
-    a: "Você cria a conta, escolhe o plano e cadastra o cartão no checkout. A cobrança só começa depois de 1 dia, e não tem fidelidade: dá pra cancelar quando quiser.",
+    q: "Como funciona o teste de 7 dias?",
+    a: "Você cria a conta, escolhe o plano e cadastra o cartão no checkout. A cobrança só começa depois de 7 dias, e não tem fidelidade: dá pra cancelar quando quiser.",
   },
   {
     q: "Os templates da API oficial têm custo?",
