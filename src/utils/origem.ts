@@ -1,3 +1,5 @@
+import { PAINEL_V2 } from "./afiliado";
+
 /**
  * De qual anúncio a pessoa veio (utm_*, fbclid, gclid), levado da landing até o cadastro.
  *
@@ -28,7 +30,7 @@ export function origemDoEndereco(search: string): Origem | null {
 export function comOrigem(href: string, origem: Origem, base: string): string | null {
   try {
     const url = new URL(href, base);
-    if (!/^https?:$/.test(url.protocol) || !SISTEMA_RE.test(url.hostname)) return null;
+    if (!/^https?:$/.test(url.protocol) || (!SISTEMA_RE.test(url.hostname) && url.origin !== PAINEL_V2)) return null;
     if (CAMPOS.some((campo) => url.searchParams.has(campo))) return null;
     for (const [campo, valor] of Object.entries(origem)) url.searchParams.set(campo, valor);
     return url.toString();
